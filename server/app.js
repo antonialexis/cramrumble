@@ -1,0 +1,36 @@
+const express = require('express');
+const cors = require('cors');
+const env = require('./config/env');
+const authRouter = require('./routes/auth');
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+
+function createApp() {
+  const app = express();
+
+  app.use(
+    cors({
+      origin: env.CLIENT_URL,
+      credentials: true,
+    })
+  );
+  app.use(express.json());
+
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.use('/api/auth', authRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
+
+const app = createApp();
+
+module.exports = app;
+module.exports.createApp = createApp;
