@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
 const authRouter = require('./routes/auth');
+const notesRouter = require('./routes/notes');
+const quizzesRouter = require('./routes/quizzes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 function createApp() {
@@ -23,6 +25,8 @@ function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/notes', notesRouter);
+  app.use('/api/quizzes', quizzesRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
