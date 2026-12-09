@@ -1,40 +1,52 @@
-# BentoVibe
+# CramRumble
 
-A local-first, browser-based Bento profile and status card generator. Arrange modular widgets, customize themes and spacing, embed Spotify track metadata, share via URL hash, and export crisp high-DPI PNG cards—with no backend, database, or login required.
+**Upload notes. Generate a quiz with AI. Compete with friends in real time.**
 
-## Features
+CramRumble is a full-stack MERN + Socket.io web application that turns study notes (PDF, DOCX, TXT, or pasted text) into structured multiple-choice quizzes using the Google Gemini API, then lets students review solo or battle friends in real-time multiplayer rooms.
 
-- **Modular Bento Grid:** Drag and drop tiles to reorder (`@dnd-kit`), toggle widgets on or off, and cycle span sizes (`1x1`, `2x1`, `1x2`, `2x2`).
-- **6 Customizable Widgets:**
-  - **Profile:** Avatar upload (with automatic client-side canvas compression), display name, `@handle`, status dot, and location.
-  - **Now Playing:** Paste any `open.spotify.com` track, album, or playlist URL to pull cover art and title via Spotify's public oEmbed endpoint, with manual track/artist overrides.
-  - **Status & Mood:** Custom status headline, emoji/icon badge, and charge/vibe indicator.
-  - **Quick Note:** Inline-editable micro-note or bio block.
-  - **Photo / Cover:** Full-bleed image tile with client-side resizing and caption overlay.
-  - **Social Links:** Quick-access pills for GitHub, X/Twitter, Spotify, Portfolio, and custom URLs.
-- **Theme & Layout Controls:** Switch between curated themes (`Midnight Neon`, `Matcha Latte`, `Sunset Warmth`, `Retro Cream`), adjust grid gaps, border roundness, card borders, fonts, and layout presets (`Compact`, `Standard`, `Wide`).
-- **Local-First & Zero-Backend Sharing:**
-  - Auto-saves your active draft to `localStorage`.
-  - Compresses the entire card state into a shareable URL hash (`#v=...`) using `lz-string`, complete with a read-only shared view and one-click **Edit My Own Copy**.
-- **High-Res PNG Export:** Exports the Bento canvas at 2x pixel density using `html-to-image`, stripping editor controls and safely handling external cover art to prevent canvas CORS issues.
+---
+
+## Core Features
+
+- **Notes-to-Quiz AI Pipeline:** Upload `.pdf`, `.docx`, `.txt`, or raw text (up to 5,000 words) and generate 5–30 customizable multiple-choice questions (`easy`, `medium`, `hard`, or `mixed`) with explanations and topic tags via Gemini Structured Outputs.
+- **Question Editor:** Review, edit, or manually create quizzes before launching a session.
+- **Three Real-Time Game Modes (One Engine):**
+  - **Cram Mode:** Untimed, distraction-free solo or group review with accuracy-only scoring and immediate post-question explanations.
+  - **Party Mode:** Fast-paced multiplayer with speed + streak scoring and 4 interactive power-ups (`50/50`, `Double Points`, `Scramble Options`, and `Steal Points`).
+  - **Team Battle:** Red vs. Blue round-robin relay mode where one active runner per team answers each question while teammates spectate.
+- **Guest Join & Session Reconnect:** Players can join rooms with a 6-digit room code and display name (no account required) and recover disconnected sessions within a 60-second grace window.
+- **Results & Weak Topics Report:** Tracks post-game rankings, accuracy, and per-topic performance (`< 70%` accuracy flagged for review).
+
+---
 
 ## Tech Stack
 
-- **Framework:** React 19, TypeScript, Vite
-- **Styling:** Tailwind CSS, CSS Custom Properties, `lucide-react`
-- **Interactions & State:** `@dnd-kit/core`, `@dnd-kit/sortable`, `lz-string`, `localStorage`
-- **Export & Metadata:** `html-to-image`, Spotify public oEmbed API (`open.spotify.com/oembed`)
-- **Deployment:** Vercel (static build)
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend (`/client`)** | React, Vite, Tailwind CSS, `socket.io-client` |
+| **Backend (`/server`)** | Node.js, Express, Mongoose, Socket.io |
+| **Database** | MongoDB (persistent users, notes, quizzes, and game results) + in-memory `Map` for live room state |
+| **AI & File Parsing** | Google Gemini API (`@google/genai` with `responseSchema`), `multer` (`memoryStorage`), `pdf-parse`, `mammoth` |
+| **Deployment** | Vercel (Frontend), Render / Railway (Backend) |
 
-## Getting Started
+---
 
-### Prerequisites
+## Monorepo Structure
 
-- Node.js 18+ and npm
-
-### Installation
-
-```bash
-git clone <your-repo-url>
-cd bento-vibe
-npm install
+```text
+cramrumble/
+├── AGENTS.md                  # Guardrails and folder boundaries for AI coding agents
+├── README.md                  # Project overview and setup guide
+├── docs/
+│   └── SPEC.md                # Single source of truth (DB schemas, REST API, Socket events)
+├── client/                    # React + Vite + Tailwind CSS frontend
+│   ├── src/
+│   └── package.json
+├── server/                    # Express + Mongoose + Socket.io backend
+│   ├── config/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   └── package.json
+└── tests/                     # QA fixtures and integration test scripts
