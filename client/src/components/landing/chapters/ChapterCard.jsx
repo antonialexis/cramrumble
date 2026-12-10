@@ -130,7 +130,7 @@ export function ChapterCard({ chapter, total = 4 }) {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#111_78%)]" />
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 top-24 flex items-center justify-between px-6 text-sm font-bold tracking-widest uppercase sm:px-12">
+        <div className="pointer-events-none absolute inset-x-0 top-24 flex items-center justify-between px-6 text-sm font-bold tracking-widest uppercase sm:px-12 [@media(max-height:480px)]:hidden">
           <span data-ch-meta className="tabular">
             Chapter {index}
             <span className="text-cream/50"> / {String(total).padStart(2, "0")}</span>
@@ -159,12 +159,12 @@ export function ChapterCard({ chapter, total = 4 }) {
           <div data-ch-zoom className="origin-center">
             <h2
               ref={titleRef}
-              className="text-[clamp(3.25rem,18vw,19rem)] leading-[0.85] font-black tracking-[-0.04em] text-main [text-shadow:0.045em_0.045em_0_#f25454]"
+              className="text-[clamp(3rem,min(18vw,24vh),19rem)] leading-[0.85] font-black tracking-[-0.04em] text-main [text-shadow:0.045em_0.045em_0_#f25454]"
             >
               {title}
             </h2>
           </div>
-          <p data-ch-line className="mx-auto mt-6 max-w-md text-lg font-semibold text-cream/85 sm:text-2xl">
+          <p data-ch-line className="mx-auto mt-6 max-w-md text-lg font-semibold text-cream/85 sm:text-2xl [@media(max-height:480px)]:mt-3 [@media(max-height:480px)]:text-base">
             {line}
           </p>
         </div>

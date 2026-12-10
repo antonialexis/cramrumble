@@ -2,50 +2,41 @@ import { useEffect } from "react"
 
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { Faq } from "@/components/landing/Faq"
-import { FinalCta } from "@/components/landing/FinalCta"
-import { Footer } from "@/components/landing/Footer"
-import { Hero } from "@/components/landing/Hero"
-import { HowItWorks } from "@/components/landing/HowItWorks"
-import { Insights } from "@/components/landing/Insights"
-import { Modes } from "@/components/landing/Modes"
-import { Navbar } from "@/components/landing/Navbar"
-import { PowerUps } from "@/components/landing/PowerUps"
-import { TryIt } from "@/components/landing/TryIt"
-import { ChapterCard } from "@/components/landing/chapters/ChapterCard"
-import { CHAPTERS } from "@/components/landing/chapters/chapters"
+import { AuthPage } from "@/components/auth/AuthPage"
+import { PageCurtain, useCurtainedPath } from "@/components/transitions/PageCurtain"
 import { startInteractions } from "@/components/landing/pointer/interactions"
 import { BackgroundField } from "@/components/landing/three/BackgroundField"
+import { startVfx } from "@/components/vfx"
+import { AuthProvider } from "@/lib/auth"
+import { LandingPage } from "@/pages/LandingPage"
+
+const AUTH_MODES = { "/login": "login", "/register": "register" }
+
+// Pages of the same "kind" swap in place; changing kind plays the curtain.
+const pageKind = (path) => (AUTH_MODES[path] ? "auth" : "landing")
+
+function Routes() {
+  const { path, curtain } = useCurtainedPath(pageKind)
+  const mode = AUTH_MODES[path]
+  return (
+    <>
+      {mode ? <AuthPage mode={mode} /> : <LandingPage />}
+      <PageCurtain {...curtain} />
+    </>
+  )
+}
 
 function App() {
   useEffect(() => startInteractions(), [])
+  useEffect(() => startVfx(), [])
 
   return (
     <Toaster>
       <TooltipProvider delay={200}>
-        <a
-          href="#main"
-          className="sr-only z-50 rounded-base border-2 border-border bg-main px-4 py-2 font-bold focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-        >
-          Skip to content
-        </a>
-        <BackgroundField />
-        <Navbar />
-        <main id="main" className="overflow-x-clip">
-          <Hero />
-          <ChapterCard chapter={CHAPTERS[0]} />
-          <HowItWorks />
-          <ChapterCard chapter={CHAPTERS[1]} />
-          <Modes />
-          <PowerUps />
-          <ChapterCard chapter={CHAPTERS[2]} />
-          <TryIt />
-          <ChapterCard chapter={CHAPTERS[3]} />
-          <Insights />
-          <Faq />
-          <FinalCta />
-        </main>
-        <Footer />
+        <AuthProvider>
+          <BackgroundField />
+          <Routes />
+        </AuthProvider>
       </TooltipProvider>
     </Toaster>
   )

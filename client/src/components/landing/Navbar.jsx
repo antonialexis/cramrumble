@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { motion, useReducedMotion } from "motion/react"
-import { MenuIcon } from "lucide-react"
+import { LogOutIcon, MenuIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -12,7 +12,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { comingSoon } from "@/lib/notify"
+import { useAuth } from "@/lib/auth"
+import { Link, navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
 import { Logo } from "./Logo"
@@ -30,6 +31,8 @@ const LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const reduce = useReducedMotion()
+  const { user, status, logout } = useAuth()
+  const authed = status === "authed" && user
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -71,19 +74,30 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="neutral"
-            className="hidden sm:inline-flex"
-            onClick={() => comingSoon("Log in", "The sign-in screen is next on the build list.")}
-          >
-            Log in
-          </Button>
-          <Button
-            className="hidden sm:inline-flex"
-            onClick={() => comingSoon("Create an account", "Sign-up is next on the build list.")}
-          >
-            Start cramming
-          </Button>
+          {authed ? (
+            <>
+              <span className="hidden max-w-40 truncate rounded-full border-2 border-border bg-lime px-3 py-1 text-sm font-bold sm:inline-block">
+                @{user.username}
+              </span>
+              <Button variant="neutral" className="hidden sm:inline-flex" onClick={logout}>
+                <LogOutIcon /> Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="neutral"
+                className="hidden sm:inline-flex"
+                render={<Link to="/login" />}
+                nativeButton={false}
+              >
+                Log in
+              </Button>
+              <Button className="hidden sm:inline-flex" render={<Link to="/register" />} nativeButton={false}>
+                Start cramming
+              </Button>
+            </>
+          )}
 
           <Sheet>
             <SheetTrigger
@@ -91,7 +105,7 @@ export function Navbar() {
             >
               <MenuIcon />
             </SheetTrigger>
-            <SheetContent side="right" className="bg-cream">
+            <SheetContent side="right" className="overflow-y-auto overscroll-contain bg-cream">
               <SheetHeader>
                 <SheetTitle>
                   <Logo />
@@ -102,6 +116,7 @@ export function Navbar() {
                 {LINKS.map((l) => (
                   <li key={l.href}>
                     <SheetClose
+                      nativeButton={false}
                       render={
                         <a
                           href={l.href}
@@ -115,12 +130,25 @@ export function Navbar() {
                 ))}
               </ul>
               <div className="mt-auto flex flex-col gap-3 p-4">
-                <Button size="lg" onClick={() => comingSoon("Create an account", "Sign-up is next on the build list.")}>
-                  Start cramming
-                </Button>
-                <Button variant="neutral" size="lg" onClick={() => comingSoon("Log in")}>
-                  Log in
-                </Button>
+                {authed ? (
+                  <>
+                    <p className="text-center text-sm font-semibold">
+                      Signed in as <span className="font-extrabold">@{user.username}</span>
+                    </p>
+                    <SheetClose render={<Button variant="neutral" size="lg" onClick={logout} />}>
+                      <LogOutIcon /> Log out
+                    </SheetClose>
+                  </>
+                ) : (
+                  <>
+                    <SheetClose render={<Button size="lg" onClick={() => navigate("/register")} />}>
+                      Start cramming
+                    </SheetClose>
+                    <SheetClose render={<Button variant="neutral" size="lg" onClick={() => navigate("/login")} />}>
+                      Log in
+                    </SheetClose>
+                  </>
+                )}
               </div>
             </SheetContent>
           </Sheet>

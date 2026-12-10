@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
+import { useAuth } from "@/lib/auth"
 import { comingSoon } from "@/lib/notify"
+import { navigate } from "@/lib/router"
 import { isValidRoomCode } from "@/lib/scoring"
 
 import { LiveGameCard } from "./LiveGameCard"
@@ -41,6 +43,7 @@ function ParallaxLayer({ mx, my, depth, scroll = 0, className, children }) {
 }
 
 export function Hero() {
+  const { status } = useAuth()
   const reduce = useReducedMotion()
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
@@ -153,7 +156,11 @@ export function Hero() {
                 <Button
                   size="lg"
                   className="h-14 px-7 text-base font-bold"
-                  onClick={() => comingSoon("Upload your notes", "Note upload is the next screen we build.")}
+                  onClick={() =>
+                    status === "authed"
+                      ? comingSoon("Upload your notes", "Note upload is the next screen we build.")
+                      : navigate("/register")
+                  }
                 >
                   Turn my notes into a quiz
                   <ArrowRightIcon className="size-5!" />
@@ -245,11 +252,11 @@ function JoinRoom() {
           >
             <InputOTPGroup>
               {[0, 1, 2, 3, 4, 5].map((i) => (
-                <InputOTPSlot key={i} index={i} className="size-8 text-sm font-extrabold min-[360px]:size-10 min-[360px]:text-base sm:size-11" />
+                <InputOTPSlot key={i} index={i} className="size-8 text-sm font-extrabold min-[420px]:size-10 min-[420px]:text-base sm:size-11" />
               ))}
             </InputOTPGroup>
           </InputOTP>
-          <Button type="submit" variant="neutral" className="h-8 bg-sky px-3 font-bold min-[360px]:h-10 min-[360px]:px-4 sm:h-11">
+          <Button type="submit" variant="neutral" className="h-8 bg-sky px-3 font-bold min-[420px]:h-10 min-[420px]:px-4 sm:h-11">
             Join
           </Button>
         </div>
