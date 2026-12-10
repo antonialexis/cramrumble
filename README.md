@@ -112,7 +112,7 @@ cd cramrumble
    cp .env.example .env
    ```
 
-3. Update `server/.env` with your local values. The server requires `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` on startup, and needs `GEMINI_API_KEY` to generate quizzes (`PORT` defaults to `5000`, `JWT_EXPIRES_IN` to `7d`, and `GEMINI_MODEL` to `gemini-2.5-flash`).
+3. Update `server/.env` with your local values. The server requires `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` on startup, and needs `GEMINI_API_KEY` to generate quizzes (`PORT` defaults to `5000`, `JWT_EXPIRES_IN` to `7d`, and `GEMINI_MODEL` to `gemini-3.1-flash-lite`).
 
 4. Start the backend in watch mode:
 
