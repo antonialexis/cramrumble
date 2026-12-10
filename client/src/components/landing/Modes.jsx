@@ -225,15 +225,15 @@ function PartyCalculator() {
 
       <dl className="grid grid-cols-3 gap-2 text-center text-sm">
         <div className="rounded-base border-2 border-border bg-cream p-2">
-          <dt className="font-semibold">Speed</dt>
+          <dt className="text-xs font-semibold min-[400px]:text-sm">Speed</dt>
           <dd className="text-lg font-extrabold tabular">{base}</dd>
         </div>
         <div className="rounded-base border-2 border-border bg-cream p-2">
-          <dt className="font-semibold">Streak</dt>
+          <dt className="text-xs font-semibold min-[400px]:text-sm">Streak</dt>
           <dd className="text-lg font-extrabold tabular">+{bonus}</dd>
         </div>
         <div className={cn("rounded-base border-2 border-border p-2 transition-colors duration-200", double ? "bg-periwinkle" : "bg-cream")}>
-          <dt className="font-semibold">Multiplier</dt>
+          <dt className="text-xs font-semibold min-[400px]:text-sm">Multiplier</dt>
           <dd className="text-lg font-extrabold tabular">×{double ? 2 : 1}</dd>
         </div>
       </dl>

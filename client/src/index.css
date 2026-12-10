@@ -188,3 +188,10 @@
   opacity: calc(var(--glare, 0) * 0.85);
   mix-blend-mode: soft-light;
 }
+
+/* Long unbroken words (emails, usernames, URLs) wrap instead of spilling out. */
+@layer base {
+  h1, h2, h3, h4, p, li, dt, dd, label, td, th, blockquote {
+    overflow-wrap: break-word;
+  }
+}

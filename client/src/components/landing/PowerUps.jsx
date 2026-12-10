@@ -134,7 +134,7 @@ export function PowerUps() {
                       transition={{ ...SPRING_PLAYFUL, delay: interacted ? 0 : 0.15 + i * 0.07 }}
                       style={{ x: FAN[i].x, zIndex: isActive ? 20 : 10 - Math.abs(i - 1.5) }}
                       className={cn(
-                        "relative -mx-5 flex h-52 w-28 shrink-0 flex-col justify-between rounded-[14px] border-2 border-border p-2.5 text-left sm:-mx-1 sm:h-80 sm:w-48 sm:p-4",
+                        "relative -mx-5 flex h-52 w-28 shrink-0 flex-col justify-between rounded-[14px] border-2 border-border p-2.5 text-left sm:-mx-3 sm:h-64 sm:w-36 sm:p-3 md:-mx-2 md:h-72 md:w-44 md:p-4 lg:-mx-1 lg:h-80 lg:w-48",
                         p.color,
                         isActive ? "shadow-brutal-xl" : "shadow-brutal-lg",
                       )}
@@ -148,13 +148,13 @@ export function PowerUps() {
                     </span>
                   </span>
                   <span className="grid place-items-center">
-                    <span className="grid size-12 place-items-center rounded-full border-2 border-border bg-cream shadow-shadow sm:size-20">
-                      <p.icon className="size-6 sm:size-10" />
+                    <span className="grid size-12 place-items-center rounded-full border-2 border-border bg-cream shadow-shadow sm:size-14 md:size-20">
+                      <p.icon className="size-6 sm:size-8 md:size-10" />
                     </span>
                   </span>
                   <span>
-                    <span className="block text-base leading-tight font-extrabold sm:text-xl">{p.name}</span>
-                    <span className="mt-1 hidden text-sm leading-snug font-semibold sm:block">{p.short}</span>
+                    <span className="block text-base leading-tight font-extrabold sm:text-lg md:text-xl">{p.name}</span>
+                    <span className="mt-1 hidden text-sm leading-snug font-semibold md:block">{p.short}</span>
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="font-semibold">

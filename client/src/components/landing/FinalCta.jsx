@@ -3,7 +3,7 @@ import { useRef, useState } from "react"
 import { ArrowRightIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { comingSoon } from "@/lib/notify"
+import { navigate } from "@/lib/router"
 
 import { Reveal } from "./motion"
 import { AnimeHeading } from "./scroll/AnimeHeading"
@@ -24,7 +24,7 @@ export function FinalCta() {
     <section ref={ref} className="relative px-4 pt-8 pb-24 sm:px-6 lg:pb-32">
       <Reveal
         variant="tilt"
-        className="relative mx-auto max-w-6xl overflow-hidden rounded-[22px] border-2 border-border bg-main px-6 pt-32 pb-40 text-center shadow-brutal-xl sm:px-12 sm:py-32 lg:py-36"
+        className="relative mx-auto max-w-6xl overflow-hidden rounded-[22px] border-2 border-border bg-main px-4 pt-32 pb-40 text-center shadow-brutal-xl sm:px-12 sm:py-32 lg:py-36"
       >
         <ThreeTiles className="absolute inset-0" onStatus={setThree} />
         {showSvg && (
@@ -47,21 +47,21 @@ export function FinalCta() {
         <p className="mx-auto mt-6 max-w-xl text-lg font-semibold sm:text-xl">
           Bring your notes and your friends. CramRumble brings the questions.
         </p>
-        <div className="pointer-events-auto mt-10 inline-flex flex-wrap justify-center gap-3">
-          <Magnetic>
+        <div className="pointer-events-auto mt-10 flex w-full flex-col items-stretch gap-3 sm:inline-flex sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
+          <Magnetic className="w-full sm:w-auto">
             <Button
               size="lg"
-              className="h-14 bg-ink px-8 text-base font-bold text-main"
-              onClick={() => comingSoon("Create an account", "Sign-up is next on the build list.")}
+              className="h-auto min-h-14 w-full bg-ink px-5 py-3 text-base font-bold whitespace-normal text-main sm:w-auto sm:px-8"
+              onClick={() => navigate("/register")}
             >
               Create your first quiz <ArrowRightIcon className="size-5!" />
             </Button>
           </Magnetic>
-          <Magnetic>
+          <Magnetic className="w-full sm:w-auto">
             <Button
               size="lg"
               variant="neutral"
-              className="h-14 px-8 text-base font-bold"
+              className="h-auto min-h-14 w-full px-5 py-3 text-base font-bold whitespace-normal sm:w-auto sm:px-8"
               render={<a href="#top" />}
               nativeButton={false}
             >
