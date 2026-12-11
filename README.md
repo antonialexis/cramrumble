@@ -273,7 +273,7 @@ Key project rules:
    - `MONGODB_URI` pointing to your MongoDB Atlas cluster
    - `JWT_SECRET` set to a strong random string
    - `JWT_EXPIRES_IN=7d`
-   - `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-2.5-flash`
+   - `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.1-flash`
 
 ### Frontend (Vercel)
 
@@ -288,12 +288,8 @@ Key project rules:
 
 | Role | Contributor | Scope |
 | :--- | :--- | :--- |
-| **Frontend Developer** | `[Name / @handle]` | `/client` |
-| **Backend Developer** | `[Name / @handle]` | `/server`, `/docs` |
-| **QA Developer** | `[Name / @handle]` | `/tests` |
+| **Frontend Developer** | `[Rozencrantz Oñada / @Rzenz]` | `/client` |
+| **Backend Developer** | `[Antoni Alexis Descartin / @antonialexis]` | `/server`, `/docs` |
+| **QA Developer** | `[Arlindo Mayor / @cindigo9]` | `/tests` |
 
 ---
-
-## License
-
-Declared as **ISC** in [server/package.json](server/package.json). Add a root `LICENSE` file if you publish the repository publicly or switch to another license such as MIT.
