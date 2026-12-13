@@ -1,7 +1,7 @@
 import { useRef } from "react"
 import { motion, useReducedMotion } from "motion/react"
 import { animate, onScroll } from "animejs"
-import { TargetIcon } from "lucide-react"
+import { TargetIcon } from "@/components/icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -60,7 +60,7 @@ export function Insights() {
           </Reveal>
         </div>
 
-        <Reveal variant="tilt" className="min-w-0 rounded-[16px] border-2 border-cream bg-cream p-5 text-ink shadow-[10px_10px_0_0_var(--color-main)] sm:p-7">
+        <Reveal variant="tilt" className="min-w-0 rounded-[16px] border-2 border-cream bg-surface p-5 text-foreground shadow-[10px_10px_0_0_var(--color-main)] sm:p-7">
           <div className="flex items-center justify-between gap-3">
             <h3 className="flex items-center gap-2 text-xl font-extrabold">
               <TargetIcon className="size-5" /> Your weak topics
@@ -109,10 +109,10 @@ export function Insights() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-main">
-                  <TableHead className="px-2.5 sm:px-4 font-extrabold text-ink">Quiz</TableHead>
-                  <TableHead className="px-2.5 sm:px-4 hidden font-extrabold text-ink sm:table-cell">Mode</TableHead>
-                  <TableHead className="px-2.5 sm:px-4 text-right font-extrabold text-ink">Rank</TableHead>
-                  <TableHead className="px-2.5 sm:px-4 text-right font-extrabold text-ink">Accuracy</TableHead>
+                  <TableHead className="px-2.5 sm:px-4 font-extrabold text-foreground">Quiz</TableHead>
+                  <TableHead className="px-2.5 sm:px-4 hidden font-extrabold text-foreground sm:table-cell">Mode</TableHead>
+                  <TableHead className="px-2.5 sm:px-4 text-right font-extrabold text-foreground">Rank</TableHead>
+                  <TableHead className="px-2.5 sm:px-4 text-right font-extrabold text-foreground">Accuracy</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

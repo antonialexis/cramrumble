@@ -45,7 +45,7 @@ export async function createTileScene(container, { reduceMotion = false } = {}) 
 
   // ---------- letter textures ----------
   try {
-    await document.fonts.load('800 160px "Lexend Variable"')
+    await document.fonts.load('900 160px "Archivo Variable"')
   } catch {
     /* fall back to whatever font is available */
   }
@@ -54,7 +54,7 @@ export async function createTileScene(container, { reduceMotion = false } = {}) 
     c.width = c.height = 256
     const g = c.getContext("2d")
     g.fillStyle = "#111"
-    g.font = '800 170px "Lexend Variable", system-ui, sans-serif'
+    g.font = '900 165px "Archivo Variable", system-ui, sans-serif'
     g.textAlign = "center"
     g.textBaseline = "middle"
     g.fillText(char, 128, 140)

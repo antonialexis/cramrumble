@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { AlertTriangleIcon, ArrowRightIcon, EyeIcon, EyeOffIcon, LockIcon } from "lucide-react"
+import { AlertTriangleIcon, ArrowRightIcon, EyeIcon, EyeOffIcon, LockIcon } from "@/components/icons"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -37,14 +37,14 @@ export function AuthField({ id, label, icon: Icon, error, hint, note, trailing, 
       <div className="group relative rounded-base transition-transform duration-200 ease-(--ease-out-strong) focus-within:-translate-x-[3px] focus-within:-translate-y-[3px]">
         <Icon
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-foreground/45 transition-colors group-focus-within:text-ink"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-foreground/45 transition-colors group-focus-within:text-foreground"
         />
         <Input
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           className={cn(
-            "h-12 bg-secondary-background pl-10.5 text-base font-medium transition-[box-shadow,background-color] duration-200 ease-(--ease-out-strong) placeholder:font-normal focus-visible:bg-white focus-visible:shadow-shadow focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none aria-invalid:bg-[#fff0ee]",
+            "h-12 bg-secondary-background pl-10.5 text-base font-medium transition-[box-shadow,background-color] duration-200 ease-(--ease-out-strong) placeholder:font-normal focus-visible:bg-background focus-visible:shadow-shadow focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none aria-invalid:bg-danger-soft",
             trailing && "pr-12",
           )}
           {...input}
@@ -53,7 +53,7 @@ export function AuthField({ id, label, icon: Icon, error, hint, note, trailing, 
       </div>
       <AnimatePresence initial={false}>
         {error && (
-          <motion.p key="error" id={`${id}-error`} {...reveal} className="text-sm font-semibold text-[#b3261e]">
+          <motion.p key="error" id={`${id}-error`} {...reveal} className="text-sm font-semibold text-danger">
             {error}
           </motion.p>
         )}

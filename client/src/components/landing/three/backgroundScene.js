@@ -12,10 +12,16 @@ import { getScrollState, subscribeScroll } from "../parallax/scrollEngine"
  * stays readable.
  *
  * Cost: 6 shape types × 3 instanced meshes = 18 draw calls regardless of
- * count. Pixel ratio adapts down if frames run slow.
+ * count, so adding shapes costs a little CPU per frame and no extra draw calls.
+ * Pixel ratio adapts down if frames run slow, and nothing renders while the
+ * tab is hidden.
  */
-const SAFFRON = "#ffb914"
-const PALETTE = ["#fff4e6", "#7ccbe0", "#f25454", "#dcf55c", "#8b93ff", "#5fbf45", "#ffde21", "#fff4e6"]
+const SAFFRON = { light: "#f3eee4", dark: "#1d1d21" } // page paper, so far shapes fade into the canvas
+// Paper bodies with the logo's two colours, volt yellow and rumble red, as accents.
+const PALETTE = {
+  light: ["#fffdf8", "#fffdf8", "#ffd21a", "#fffdf8", "#ffd21a", "#ef4f4a", "#fffdf8", "#ffd21a"],
+  dark: ["#3a3a41", "#3a3a41", "#ffd21a", "#3a3a41", "#ffd21a", "#ef4f4a", "#44444c", "#ffd21a"],
+}
 const FOV = 38
 const CAM_Z = 12
 const MARGIN = 0.22 // viewport heights of off-screen runway above and below
@@ -54,7 +60,8 @@ function plusGeometry() {
   return g
 }
 
-export function createBackgroundScene(container, { reduceMotion = false } = {}) {
+export function createBackgroundScene(container, { reduceMotion = false, theme = "light" } = {}) {
+  const mode = theme === "dark" ? "dark" : "light"
   const coarse = window.matchMedia("(pointer: coarse)").matches
   const compact = () => container.clientWidth < 768
 
@@ -78,7 +85,8 @@ export function createBackgroundScene(container, { reduceMotion = false } = {}) 
 
   const scene = new THREE.Scene()
   // Fog fades mid and far layers toward the page colour so copy stays legible.
-  scene.fog = new THREE.Fog(new THREE.Color(SAFFRON), CAM_Z - 1, CAM_Z + 17)
+  // Starts past the mid layer and never fully swallows the far one, so every shape stays visible.
+  scene.fog = new THREE.Fog(new THREE.Color(SAFFRON[mode]), CAM_Z + 6, CAM_Z + 34)
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80)
   camera.position.z = CAM_Z
   scene.add(new THREE.AmbientLight(0xffffff, 1.35))
@@ -92,8 +100,8 @@ export function createBackgroundScene(container, { reduceMotion = false } = {}) 
   ramp.needsUpdate = true
 
   const bodyMat = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: ramp })
-  const hullMat = new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.BackSide })
-  const dropMat = new THREE.MeshBasicMaterial({ color: 0x111111 })
+  const hullMat = new THREE.MeshBasicMaterial({ color: mode === "dark" ? 0x000000 : 0x111111, side: THREE.BackSide })
+  const dropMat = new THREE.MeshBasicMaterial({ color: mode === "dark" ? 0x000000 : 0x111111 })
 
   const geometries = [
     new RoundedBoxGeometry(0.95, 0.95, 0.95, 3, 0.16),
@@ -107,24 +115,29 @@ export function createBackgroundScene(container, { reduceMotion = false } = {}) 
 
   // ---------- instances ----------
   const rand = rng(7)
-  const total = compact() ? 20 : 34
+  const small = compact()
+  const total = small ? 16 : 34
   const specs = []
   for (let i = 0; i < total; i++) {
-    const layer = i < total * 0.6 ? 0 : i < total * 0.9 ? 1 : 2 // far, mid, near
-    const z = layer === 0 ? -16 + rand() * 7 : layer === 1 ? -8 + rand() * 5.5 : -1.5 + rand() * 4
-    const side = rand() < 0.5 ? -1 : 1
-    const u =
-      layer === 0
-        ? rand() * 2.1 - 1.05
-        : side * (compact() ? 0.8 + rand() * 0.3 : 0.7 + rand() * 0.36)
+    // far, mid, near. Phones get far and mid only, with mid shapes kept to the
+    // edges so nothing crosses the copy.
+    const r = i / total
+    const layer = small ? (r < 0.55 ? 0 : 1) : r < 0.4 ? 0 : r < 0.82 ? 1 : 2
+    const z = layer === 0 ? -15 + rand() * 6 : layer === 1 ? -8 + rand() * 5 : -1.5 + rand() * 3.5
+    // alternate sides so both edges get an even share
+    const side = i % 2 ? -1 : 1
+    // k places the shape between the copy column's edge and just past the
+    // screen edge; the column width is worked out per screen size in layout().
+    const k = layer === 0 ? rand() : 0.15 + rand() * 0.85
     specs.push({
       type: i % geometries.length,
       z,
-      u,
+      side,
+      k,
       v0: rand(),
       f: 0.08 + ((z + 16) / 19.5) * 0.72, // scroll rate vs. content
-      size: (0.65 + rand() * 0.5) * (layer === 2 ? 0.72 : layer === 1 ? 0.85 : 1) * (compact() ? 0.8 : 1),
-      color: new THREE.Color(PALETTE[Math.floor(rand() * PALETTE.length)]),
+      size: (0.7 + rand() * 0.5) * (layer === 2 ? 0.72 : layer === 1 ? 0.88 : 1.1) ,
+      color: new THREE.Color(PALETTE[mode][Math.floor(rand() * PALETTE[mode].length)]),
       rot: new THREE.Vector3(rand() * 6.28, rand() * 6.28, rand() * 6.28),
       spinAxis: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
       spin: 0.15 + rand() * 0.35,
@@ -168,6 +181,9 @@ export function createBackgroundScene(container, { reduceMotion = false } = {}) 
   const span = 1 + MARGIN * 2
   let width = 1
   let height = 1
+  // Screen-relative safe column for copy, and a size scale for narrow screens.
+  let innerU = 0.55
+  let sizeScale = 1
   let t = 0
   let lastNow = 0
   let raf = 0
@@ -182,6 +198,10 @@ export function createBackgroundScene(container, { reduceMotion = false } = {}) 
     if (Math.abs(w - width) < 1 && Math.abs(h - height) < 1) return false
     width = w
     height = h
+    // The hero copy is ~700px wide at most, so shapes start just outside it.
+    // Phones and tablets have copy edge to edge, so shapes only peek in there.
+    innerU = Math.min(0.86, 350 / (w / 2))
+    sizeScale = Math.max(0.55, Math.min(1, w / 1200))
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
@@ -214,7 +234,8 @@ export function createBackgroundScene(container, { reduceMotion = false } = {}) 
         let p = (sp.v0 + (scroll * sp.f) / vh / span) % 1
         if (p < 0) p += 1
         const y = (-0.5 - MARGIN + p * span) * 2 * hH + Math.sin(t * sp.bob + sp.phase) * 0.14
-        const x = sp.u * hW
+        const size = sp.size * sizeScale
+        const x = sp.side * ((innerU + sp.k * (1.1 - innerU)) * hW + size * 0.5)
 
         sp.boost += speedUp * dt
         const a = t * sp.spin + sp.boost
@@ -223,14 +244,14 @@ export function createBackgroundScene(container, { reduceMotion = false } = {}) 
         dummy.rotation.set(sp.rot.x, sp.rot.y, sp.rot.z)
         dummy.quaternion.premultiply(q)
 
-        dummy.scale.setScalar(sp.size)
+        dummy.scale.setScalar(size)
         dummy.updateMatrix()
         g.body.setMatrixAt(i, dummy.matrix)
-        dummy.scale.setScalar(sp.size * g.hullScale)
+        dummy.scale.setScalar(size * g.hullScale)
         dummy.updateMatrix()
         g.hull.setMatrixAt(i, dummy.matrix)
-        dummy.position.set(x + 0.11 * sp.size, y - 0.11 * sp.size, sp.z - 0.12)
-        dummy.scale.setScalar(sp.size)
+        dummy.position.set(x + 0.11 * size, y - 0.11 * size, sp.z - 0.12)
+        dummy.scale.setScalar(size)
         dummy.updateMatrix()
         g.drop.setMatrixAt(i, dummy.matrix)
       })

@@ -2,7 +2,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva } from "class-variance-authority";
-import { PanelLeftIcon } from "lucide-react"
+import { PanelLeftIcon } from "@/components/icons"
 
 import * as React from "react"
 

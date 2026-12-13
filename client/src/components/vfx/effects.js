@@ -305,8 +305,8 @@ export function accent(el) {
       rise: 18,
     }),
   )
-  burstEffect({ el, fixed: isFixed(el), life: 0.6, back, ticks })
-  shake(el, 0.5, 340)
+  void back // corner ticks alone: crisp marks, no cloud puffs
+  burstEffect({ el, fixed: isFixed(el), life: 0.5, ticks })
 }
 
 export function mini(el) {
@@ -323,15 +323,8 @@ export function mini(el) {
   const back = [-1, 1].map((side) =>
     puff({ x: cx + side * size * 0.4, y: cy + rand(-4, 4), vx: side * rand(60, 110), vy: rand(-30, 10), size: rand(9, 12), life: 0.5, rise: 20 }),
   )
-  burstEffect({
-    el,
-    fixed: isFixed(el),
-    life: 0.6,
-    burst: { x: cx, y: cy, R, sx: 1, spin: rand(-0.4, 0.4), star: makeStar(11, 0.3), core: makeStar(8, 0.22) },
-    back,
-    ticks,
-  })
-  shake(el, 0.6, 340)
+  void back
+  burstEffect({ el, fixed: isFixed(el), life: 0.45, ticks })
 }
 
 /* ---------- Selection controls ---------- */

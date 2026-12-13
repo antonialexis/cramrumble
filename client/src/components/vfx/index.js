@@ -58,8 +58,10 @@ export function startVfx() {
 
   function press(el) {
     const k = kindOf(el)
-    if (k === "impact") impact(el)
-    else if (k === "accent") accent(el)
+    // Primary presses get the same restrained corner marks as the rest; the
+    // full starburst stays available to data-vfx="impact" only.
+    if (k === "impact" && el.dataset.vfx === "impact") impact(el)
+    else if (k === "impact" || k === "accent") accent(el)
     else mini(el)
   }
 

@@ -10,7 +10,7 @@ import { hasWebGL } from "./webgl"
  * it never competes with first paint; the CSS dot grid shows until then (and
  * stays if WebGL is unavailable).
  */
-export function BackgroundField() {
+export function BackgroundField({ theme = "light" }) {
   const ref = useRef(null)
   const [ready, setReady] = useState(false)
 
@@ -22,7 +22,7 @@ export function BackgroundField() {
       try {
         const { createBackgroundScene } = await import("./backgroundScene.js")
         if (disposed) return
-        api = createBackgroundScene(ref.current, { reduceMotion: prefersReducedMotion() })
+        api = createBackgroundScene(ref.current, { reduceMotion: prefersReducedMotion(), theme })
         setReady(true)
       } catch {
         /* keep the CSS background */
@@ -37,7 +37,7 @@ export function BackgroundField() {
       else window.clearTimeout(idle)
       api?.dispose()
     }
-  }, [])
+  }, [theme])
 
   return (
     <div

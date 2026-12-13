@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react"
-import { ArrowLeftIcon, LogOutIcon, TicketIcon } from "lucide-react"
+import { ArrowLeftIcon, LogOutIcon, TicketIcon } from "@/components/icons"
 
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { Logo } from "@/components/landing/Logo"
-import { EASE_OUT, SPRING, SPRING_PLAYFUL } from "@/components/landing/motion-tokens"
+import { EASE_OUT, SPRING } from "@/components/landing/motion-tokens"
 import { useAuth } from "@/lib/auth"
 import { Link, navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
@@ -25,7 +25,7 @@ function ModeSwitch({ mode }) {
     { to: "/register", key: "register", label: "Sign up" },
   ]
   return (
-    <nav aria-label="Account" className="grid grid-cols-2 rounded-[12px] border-2 border-border bg-secondary-background p-1">
+    <nav aria-label="Account" className="grid grid-cols-2 rounded-xl border-2 border-border bg-secondary-background p-1">
       {items.map((it) => {
         const active = it.key === mode
         return (
@@ -36,15 +36,15 @@ function ModeSwitch({ mode }) {
             data-vfx
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative rounded-[8px] px-3 py-2 text-center text-sm font-extrabold transition-colors duration-200",
-              active ? "text-ink" : "text-foreground/60 hover:text-ink",
+              "relative rounded-lg px-3 py-2 text-center text-sm font-semibold transition-colors duration-200",
+              active ? "text-ink" : "text-foreground/60 hover:text-foreground",
             )}
           >
             {active && (
               <motion.span
                 layoutId="auth-mode-thumb"
-                transition={SPRING_PLAYFUL}
-                className="absolute inset-0 rounded-[8px] border-2 border-border bg-main shadow-[2px_2px_0_0_#111]"
+                transition={SPRING}
+                className="absolute inset-0 rounded-lg border-2 border-border bg-main shadow-brutal-sm"
               />
             )}
             <span className="relative">{it.label}</span>
@@ -85,52 +85,53 @@ function AutoHeight({ children }) {
   )
 }
 
-const CONFETTI = Array.from({ length: 26 }, (_, i) => {
-  const a = (i / 26) * Math.PI * 2 + (i % 3) * 0.2
-  const r = 120 + ((i * 37) % 90)
-  return {
-    x: Math.cos(a) * r,
-    y: Math.sin(a) * r * 0.75 - 30,
-    rotate: ((i * 71) % 360) - 180,
-    color: ["#ffde21", "#f25454", "#7ccbe0", "#dcf55c", "#5fbf45", "#8b93ff"][i % 6],
-    round: i % 4 === 0,
-  }
-})
-
-/** Stamp + confetti that covers the card once the API accepts the details. */
+/** Calm confirmation that covers the card once the API accepts the details. */
 function SuccessBurst({ user, mode }) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.2 }}
-      className="absolute inset-0 z-20 grid place-items-center overflow-hidden rounded-[20px] bg-main"
+      transition={{ duration: 0.25 }}
+      className="absolute inset-0 z-20 grid place-items-center overflow-hidden rounded-2xl bg-ink text-cream"
       role="status"
     >
-      {CONFETTI.map((c, i) => (
+      <div
+        aria-hidden="true"
+        className="absolute -top-56 left-1/2 size-[22rem] -translate-x-1/2 rounded-full border-2 border-cream/20 bg-main"
+      />
+      <div className="relative flex flex-col items-center px-6 text-center">
         <motion.span
-          key={i}
-          aria-hidden="true"
-          initial={{ x: 0, y: 0, scale: 0, rotate: 0, opacity: 1 }}
-          animate={{ x: c.x, y: [0, c.y, c.y + 140], scale: [0, 1, 1], rotate: c.rotate, opacity: [1, 1, 0] }}
-          transition={{ duration: 1.4, ease: [0.2, 0.8, 0.3, 1], times: [0, 0.45, 1] }}
-          style={{ backgroundColor: c.color }}
-          className={cn("absolute top-1/2 left-1/2 size-3 border-2 border-border", c.round && "rounded-full")}
-        />
-      ))}
-      <motion.div
-        initial={{ scale: 2.4, rotate: -14, opacity: 0 }}
-        animate={{ scale: 1, rotate: -4, opacity: 1 }}
-        transition={{ type: "spring", duration: 0.55, bounce: 0.45, delay: 0.05 }}
-        className="relative rounded-[14px] border-[3px] border-border bg-cream px-6 py-4 text-center shadow-brutal-lg"
-      >
-        <p className="text-3xl font-black tracking-tight sm:text-4xl">
-          {mode === "register" ? "You're in!" : "Welcome back!"}
-        </p>
-        <p className="mt-1 text-sm font-bold">
-          Hi, <span className="text-tomato">{user.username}</span>. Taking you in…
-        </p>
-      </motion.div>
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ ...SPRING, delay: 0.05 }}
+          className="grid size-14 place-items-center rounded-full border-2 border-cream bg-main text-ink shadow-[4px_4px_0_0_var(--color-cream)]"
+        >
+          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <motion.path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.25 }}
+            />
+          </svg>
+        </motion.span>
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.3 }}
+          className="mt-5 font-display text-3xl font-semibold tracking-[-0.03em]"
+        >
+          {mode === "register" ? "You're in." : "Welcome back."}
+        </motion.p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.4, delay: 0.45 }}
+          className="mt-1.5 text-sm text-cream/65"
+        >
+          Signed in as <span className="font-medium text-cream">@{user.username}</span>. Opening your dashboard…
+        </motion.p>
+      </div>
     </motion.div>
   )
 }
@@ -138,13 +139,13 @@ function SuccessBurst({ user, mode }) {
 function SignedInCard({ user, onLogout }) {
   return (
     <div className="flex flex-col gap-5 py-2">
-      <div className="rounded-[12px] border-2 border-border bg-lime px-4 py-3">
+      <div className="rounded-xl border-2 border-border bg-lime px-4 py-3">
         <p className="text-sm font-semibold">You're signed in as</p>
-        <p className="text-xl font-extrabold break-all">{user.username}</p>
+        <p className="text-xl font-semibold break-all">{user.username}</p>
         <p className="text-sm font-medium break-all text-foreground/70">{user.email}</p>
       </div>
-      <Button size="lg" className="h-12 w-full text-base font-extrabold" render={<Link to="/" />} nativeButton={false}>
-        Go to the home page
+      <Button size="lg" className="h-12 w-full text-base font-semibold" render={<Link to="/dashboard" />} nativeButton={false}>
+        Go to your dashboard
       </Button>
       <Button variant="neutral" size="lg" className="h-12 w-full text-base font-bold" onClick={onLogout}>
         <LogOutIcon /> Log out
@@ -173,7 +174,7 @@ export function AuthPage({ mode }) {
         description: `You're signed in as ${done.user.username}.`,
         type: "success",
       })
-      navigate("/")
+      navigate("/dashboard")
     }, 1500)
     return () => clearTimeout(t)
   }, [done])
@@ -194,12 +195,12 @@ export function AuthPage({ mode }) {
         initial={reduce ? false : { y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: EASE_OUT }}
-        className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-[14px] border-2 border-border bg-cream px-3 py-2 shadow-shadow sm:px-4"
+        className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-1 sm:px-1"
       >
         <Link to="/" className="rounded-base" aria-label="CramRumble home">
-          <Logo />
+          <Logo priority alt="" className="h-11 sm:h-14" sizes="(min-width: 640px) 92px, 72px" />
         </Link>
-        <Button variant="neutral" size="sm" className="font-bold" render={<Link to="/" />} nativeButton={false}>
+        <Button variant="neutral" size="sm" render={<Link to="/" />} nativeButton={false}>
           <ArrowLeftIcon />
           <span>
             <span className="hidden min-[380px]:inline">Back to </span>home
@@ -209,24 +210,24 @@ export function AuthPage({ mode }) {
 
       <main className="mx-auto mt-5 grid max-w-6xl grid-cols-[minmax(0,1fr)] items-stretch gap-5 *:min-w-0 sm:mt-8 lg:grid-cols-[1.08fr_1fr] lg:gap-8">
         <motion.div
-          initial={reduce ? false : { x: -48, rotate: -2, opacity: 0 }}
-          animate={{ x: 0, rotate: 0, opacity: 1 }}
-          transition={{ ...SPRING, delay: 0.1 }}
+          initial={reduce ? false : { y: 24, opacity: 0, filter: "blur(6px)" }}
+          animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+          transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.05 }}
           className="flex"
         >
           <AuthShowcase mode={mode} />
         </motion.div>
 
         <motion.div
-          initial={reduce ? false : { y: 48, rotate: 1.5, opacity: 0 }}
-          animate={{ y: 0, rotate: 0, opacity: 1 }}
-          transition={{ ...SPRING, delay: 0.2 }}
+          initial={reduce ? false : { y: 24, opacity: 0, filter: "blur(6px)" }}
+          animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+          transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.15 }}
           className="lg:self-center"
         >
           <section
             ref={cardScope}
             aria-labelledby="auth-title"
-            className="relative rounded-[22px] border-2 border-border bg-cream p-5 shadow-brutal-lg sm:p-8 lg:shadow-brutal-xl"
+            className="relative rounded-2xl border-2 border-border bg-surface p-5 shadow-brutal-lg sm:p-8 lg:shadow-brutal-xl"
           >
             <ModeSwitch mode={mode} />
 
@@ -239,10 +240,10 @@ export function AuthPage({ mode }) {
                 transition={{ duration: 0.22, ease: EASE_OUT }}
                 className="mt-6"
               >
-                <h1 id="auth-title" className="text-2xl font-extrabold sm:text-3xl">
+                <h1 id="auth-title" className="text-2xl font-semibold sm:text-3xl">
                   {head.title}
                 </h1>
-                <p className="mt-1 text-sm font-medium text-foreground/70 sm:text-base">{head.sub}</p>
+                <p className="mt-1.5 text-sm text-muted sm:text-base">{head.sub}</p>
               </motion.div>
             </AnimatePresence>
 
@@ -277,22 +278,22 @@ export function AuthPage({ mode }) {
               </AutoHeight>
             </div>
 
-            <div className="mt-3 flex flex-col gap-3 border-t-2 border-dashed border-border/25 pt-5 text-sm font-semibold">
+            <div className="mt-4 flex flex-col gap-3 border-t-2 border-border pt-5 text-sm">
               <p>
                 {mode === "login" ? "New to CramRumble? " : "Already have an account? "}
                 <Link
                   to={mode === "login" ? "/register" : "/login"}
                   replace
-                  className="font-extrabold underline decoration-2 underline-offset-4 transition-colors hover:decoration-tomato"
+                  className="font-semibold underline decoration-main decoration-2 underline-offset-4 transition-colors hover:decoration-ink"
                 >
                   {mode === "login" ? "Create an account" : "Log in"}
                 </Link>
               </p>
               <Link
                 to="/#top"
-                className="group inline-flex w-fit items-center gap-2 rounded-base text-foreground/75 transition-colors hover:text-ink"
+                className="group inline-flex w-fit items-center gap-2 rounded-base text-muted transition-colors hover:text-foreground"
               >
-                <TicketIcon className="size-4 transition-transform duration-200 group-hover:-rotate-12" />
+                <TicketIcon className="size-4" />
                 Got a room code? Join as a guest, no account needed.
               </Link>
             </div>

@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/icons"
 import { DayPicker, getDefaultClassNames } from "react-day-picker";
 
 import * as React from "react"

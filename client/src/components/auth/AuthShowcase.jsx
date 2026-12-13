@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { animate, splitText, stagger } from "animejs"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/icons"
 
 import { SPRING } from "@/components/landing/motion-tokens"
 import { prefersReducedMotion } from "@/components/landing/parallax/scrollEngine"
@@ -11,12 +11,10 @@ import { cn } from "@/lib/utils"
 
 const COPY = {
   login: {
-    kicker: "Log in",
     title: "Welcome back.",
     line: "Your quizzes, rooms and weak-topics list are right where you left them.",
   },
   register: {
-    kicker: "New account",
     title: "Join the rumble.",
     line: "An account lets you upload notes, host rooms and keep every score.",
     perks: [
@@ -27,13 +25,7 @@ const COPY = {
   },
 }
 
-const CHIPS = [
-  { text: "Streak ×3", cls: "bg-main text-ink", pos: "top-[16%] right-[7%]", depth: 1.2, tilt: 6 },
-  { text: "+120", cls: "bg-grass text-ink", pos: "top-[44%] right-[3%]", depth: 0.7, tilt: -8 },
-  { text: "50 / 50", cls: "bg-sky text-ink", pos: "bottom-[8%] right-[5%]", depth: 1.6, tilt: -4, wide: true },
-]
-
-/** Title whose letters fly in from a scatter each time it mounts (keyed by mode). */
+/** Title whose letters rise into place from a soft blur each time it mounts (keyed by mode). */
 function ScatterTitle({ text, className }) {
   const ref = useRef(null)
 
@@ -41,18 +33,13 @@ function ScatterTitle({ text, className }) {
     const el = ref.current
     if (!el || prefersReducedMotion()) return
     const split = splitText(el, { chars: true })
-    const n = split.chars.length
-    const seed = Array.from({ length: n }, (_, i) => Math.sin(i * 12.9898 + n) * 43758.5453)
-    const rnd = seed.map((v) => v - Math.floor(v))
     const anim = animate(split.chars, {
-      x: { from: (_, i) => (rnd[i] - 0.5) * 220 },
-      y: { from: (_, i) => (rnd[(i + 3) % n] - 0.5) * 160 },
-      rotate: { from: (_, i) => (rnd[(i + 5) % n] - 0.5) * 90 },
-      scale: { from: 0.4 },
+      y: { from: "0.45em" },
       opacity: { from: 0 },
-      duration: 900,
+      filter: { from: "blur(10px)", to: "blur(0px)" },
+      duration: 850,
       ease: "out(4)",
-      delay: stagger(22, { from: "center" }),
+      delay: stagger(24),
     })
     return () => {
       anim.revert()
@@ -68,10 +55,10 @@ function ScatterTitle({ text, className }) {
 }
 
 const BOARD = [
-  { name: "Priya", bg: "ffde21", score: 2310 },
-  { name: "Leo", bg: "7ccbe0", score: 2140 },
-  { name: "Noor", bg: "dcf55c", score: 1980 },
-  { name: "Jun", bg: "f25454", score: 1720 },
+  { name: "Priya", bg: "f6e7a8", score: 2310 },
+  { name: "Leo", bg: "d6e6f2", score: 2140 },
+  { name: "Noor", bg: "e4eebf", score: 1980 },
+  { name: "Jun", bg: "f1d3d1", score: 1720 },
 ]
 
 /** A tiny live leaderboard: points land, rows overtake each other. */
@@ -104,9 +91,9 @@ function LiveBoard() {
     <div
       data-tilt="6"
       data-glare
-      className="rounded-[14px] border-2 border-border bg-cream p-3 text-ink shadow-[6px_6px_0_0_#ffde21] sm:p-4"
+      className="rounded-2xl border-2 border-cream bg-surface p-3 text-foreground shadow-[6px_6px_0_0_var(--main)] sm:p-4"
     >
-      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+      <div className="flex items-center justify-between gap-2 px-1 text-xs font-semibold">
         <span className="inline-flex items-center gap-1.5">
           <span className="relative flex size-2.5">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-tomato opacity-75 motion-reduce:hidden" />
@@ -123,19 +110,19 @@ function LiveBoard() {
             layout
             transition={SPRING}
             className={cn(
-              "relative flex items-center gap-2.5 rounded-base border-2 border-border px-2.5 py-1.5",
+              "relative flex items-center gap-2.5 rounded-lg border-2 border-border px-2.5 py-1.5",
               i === 0 ? "bg-main" : "bg-secondary-background",
             )}
           >
-            <span className="w-4 text-sm font-extrabold tabular">{i + 1}</span>
+            <span className="w-4 text-sm font-semibold tabular">{i + 1}</span>
             <img
               src={avatarSrc(r.name)}
               alt=""
               style={{ backgroundColor: `#${r.bg}` }}
               className="size-7 rounded-full border-2 border-border"
             />
-            <span className="text-sm font-bold">{r.name}</span>
-            <span className="ml-auto text-sm font-extrabold tabular">{r.score.toLocaleString("en-US")}</span>
+            <span className="text-sm font-medium">{r.name}</span>
+            <span className="ml-auto text-sm font-semibold tabular">{r.score.toLocaleString("en-US")}</span>
             <AnimatePresence>
               {gain?.name === r.name && (
                 <motion.span
@@ -143,7 +130,7 @@ function LiveBoard() {
                   initial={{ opacity: 0, y: 6, scale: 0.6 }}
                   animate={{ opacity: [0, 1, 1, 0], y: [6, -14, -18, -26], scale: 1 }}
                   transition={{ duration: 1.3, ease: "easeOut" }}
-                  className="pointer-events-none absolute -top-2 right-16 rounded-full border-2 border-border bg-grass px-1.5 text-[11px] font-extrabold"
+                  className="pointer-events-none absolute -top-2 right-16 rounded-full border-2 border-border bg-grass px-1.5 text-[11px] font-bold"
                 >
                   +{gain.pts}
                 </motion.span>
@@ -179,40 +166,20 @@ export function AuthShowcase({ mode }) {
     <aside
       ref={ref}
       aria-label="About CramRumble"
-      className="relative isolate flex flex-col overflow-hidden rounded-[22px] border-2 border-border bg-ink p-5 text-cream shadow-brutal-lg sm:p-8 lg:min-h-[38rem] lg:p-10 lg:shadow-brutal-xl"
+      className="relative isolate flex flex-col overflow-hidden rounded-2xl bg-ink p-6 text-cream shadow-brutal-lg sm:p-8 lg:min-h-[38rem] lg:p-10 lg:shadow-brutal-xl"
     >
-      {/* Dot field + vignette, drifting slightly against the cursor */}
+      {/* One flat volt disc with a hard edge, tucked behind the opaque board so it never sits under copy */}
       <div
         aria-hidden="true"
-        data-depth="-0.5"
-        className="absolute -inset-10 -z-10 [background-image:radial-gradient(rgb(255_222_33/0.22)_1.2px,transparent_1.4px)] [background-size:22px_22px]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,transparent_30%,#111_80%)]"
+        data-depth="-0.6"
+        className="absolute -right-28 -bottom-36 -z-10 hidden size-[24rem] rounded-full border-2 border-cream/20 bg-main lg:block"
       />
 
-      <div className="flex items-center justify-between gap-3 text-xs font-bold tracking-wide uppercase">
-        <span className="text-main">CramRumble</span>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={mode}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="text-cream/60"
-          >
-            {copy.kicker}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-
-      <div className="mt-4 sm:mt-8 lg:mt-14">
+      <div className="lg:mt-6">
         <ScatterTitle
           key={mode}
           text={copy.title}
-          className="text-[clamp(2.15rem,10vw,3.25rem)] leading-[0.95] font-black tracking-[-0.04em] text-main [text-shadow:0.05em_0.05em_0_#f25454] lg:text-[clamp(3.25rem,5.4vw,5.25rem)]"
+          className="text-[clamp(2.1rem,9vw,3rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-cream lg:text-[clamp(3rem,4.6vw,4.25rem)]"
         />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -221,7 +188,7 @@ export function AuthShowcase({ mode }) {
             animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: 0.45 } }}
             exit={{ opacity: 0, y: -10, transition: { duration: 0.18 } }}
           >
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-cream/80 sm:mt-5 sm:text-base">{copy.line}</p>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-cream/70 sm:mt-5 sm:text-base">{copy.line}</p>
             {copy.perks && (
               <ul className="mt-5 hidden flex-col gap-2.5 sm:flex">
                 {copy.perks.map((p, i) => (
@@ -230,10 +197,10 @@ export function AuthShowcase({ mode }) {
                     initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.35 + i * 0.08, duration: 0.4 }}
-                    className="flex items-center gap-2.5 text-sm font-semibold"
+                    className="flex items-center gap-2.5 text-sm text-cream/90"
                   >
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full border-2 border-cream bg-grass text-ink">
-                      <CheckIcon className="size-3" strokeWidth={3.5} />
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full border-2 border-cream bg-main text-ink">
+                      <CheckIcon className="size-3" strokeWidth={3} />
                     </span>
                     {p}
                   </motion.li>
@@ -250,24 +217,6 @@ export function AuthShowcase({ mode }) {
         </div>
       </div>
 
-      {CHIPS.map((c) => (
-        <div
-          key={c.text}
-          aria-hidden="true"
-          data-depth={c.depth}
-          className={cn("absolute hidden will-change-transform", c.wide ? "xl:block" : "lg:block", c.pos)}
-        >
-          <span
-            style={{ "--r": `${c.tilt}deg` }}
-            className={cn(
-              "float-med inline-block rounded-full border-2 border-cream px-3 py-1 text-sm font-extrabold shadow-[3px_3px_0_0_#fff4e6]",
-              c.cls,
-            )}
-          >
-            {c.text}
-          </span>
-        </div>
-      ))}
     </aside>
   )
 }

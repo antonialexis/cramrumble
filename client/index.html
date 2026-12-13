@@ -2,11 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CramRumble — turn your notes into a live quiz battle</title>
     <meta name="description" content="Upload your notes, let AI write the quiz, and battle your study group live in Cram, Party or Team Battle mode." />
-    <meta name="theme-color" content="#ffb914" />
+    <meta name="theme-color" content="#f3eee4" />
+    <script>
+      // Apply the saved theme before first paint so dark mode never flashes light.
+      try {
+        var p = JSON.parse(localStorage.getItem("cramrumble.prefs") || "{}")
+        var t = p.theme === "light" || p.theme === "dark" ? p.theme : "system"
+        if (t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark")
+          document.documentElement.style.colorScheme = "dark"
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

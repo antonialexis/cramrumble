@@ -47,9 +47,9 @@ export function Faq() {
           <Accordion className="flex flex-col gap-4">
             {FAQ.map((item, i) => (
               <StaggerItem key={item.q}>
-                <AccordionItem value={`item-${i}`} className="bg-cream">
+                <AccordionItem value={`item-${i}`} className="bg-surface">
                   <AccordionTrigger className="text-lg">{item.q}</AccordionTrigger>
-                  <AccordionContent className="bg-cream text-base font-medium">{item.a}</AccordionContent>
+                  <AccordionContent className="bg-surface text-base font-medium">{item.a}</AccordionContent>
                 </AccordionItem>
               </StaggerItem>
             ))}

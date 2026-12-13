@@ -1,8 +1,7 @@
 import { useEffect, useReducer, useRef } from "react"
 import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from "motion/react"
-import { CheckIcon, CrownIcon, FlameIcon, TimerIcon, ZapIcon } from "lucide-react"
+import { CheckIcon, CrownIcon, FlameIcon, TimerIcon, ZapIcon } from "@/components/icons"
 
-import { Badge } from "@/components/ui/badge"
 import { avatarSrc } from "@/lib/avatars"
 import { partyPoints } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
@@ -43,10 +42,10 @@ const QUESTIONS = [
 ]
 
 const PLAYERS = [
-  { id: "ava", name: "Ava", bg: "dcf55c" },
-  { id: "marco", name: "Marco", bg: "7ccbe0" },
-  { id: "priya", name: "Priya", bg: "ffde21" },
-  { id: "jun", name: "Jun", bg: "f9b4b4" },
+  { id: "ava", name: "Ava", bg: "e4eebf" },
+  { id: "marco", name: "Marco", bg: "d6e6f2" },
+  { id: "priya", name: "Priya", bg: "f6e7a8" },
+  { id: "jun", name: "Jun", bg: "f1d3d1" },
 ]
 
 // When (tick) each player answers and what they pick, per question.
@@ -156,180 +155,195 @@ export function LiveGameCard({ className }) {
         the correct answer is revealed, and the leaderboard re-sorts by score.
       </p>
 
-      <div aria-hidden="true" data-tilt="4" className="relative">
-        {/* Question card */}
-        <div data-glare className="relative z-10 rounded-[14px] border-2 border-border bg-cream p-4 shadow-brutal-xl sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Badge className="bg-lime font-bold">Room QZ7K4M</Badge>
-              <Badge variant="neutral" className="font-semibold">
-                Party mode
-              </Badge>
+      <div aria-hidden="true" className="relative">
+        {/* App window */}
+        <div className="relative z-10 overflow-hidden rounded-2xl border-2 border-border bg-surface shadow-brutal-xl">
+          {/* Chrome */}
+          <div className="flex h-12 items-center gap-3 border-b-2 border-border bg-main px-4">
+            <div className="flex shrink-0 gap-1.5">
+              <span className="size-3 rounded-full border-2 border-border bg-tomato" />
+              <span className="size-3 rounded-full border-2 border-border bg-main" />
+              <span className="size-3 rounded-full border-2 border-border bg-grass" />
             </div>
-            <span className="text-xs font-bold tabular">
-              Q{state.q + 3}
-              <span className="text-foreground/60">/10</span>
+            <span className="hidden h-6 w-44 items-center rounded-md border-2 border-border bg-surface px-2.5 text-[11px] font-semibold sm:flex">
+              Room QZ7K4M
+            </span>
+            <span className="min-w-0 flex-1 truncate pr-24 text-xs font-bold sm:pr-44 sm:text-center">
+              Party mode · Q{state.q + 3}
+              <span className="text-foreground/55">/10</span>
             </span>
           </div>
 
-          <div className="mt-4 flex items-end justify-between gap-3">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={state.q}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: "blur(4px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(4px)" }}
-                transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-                className="min-w-0"
-              >
-                <span className="text-xs font-bold tracking-wide text-tomato uppercase">
-                  {question.topic}
-                </span>
-                <p className="mt-1 text-lg leading-snug font-bold sm:text-xl">{question.prompt}</p>
-              </motion.div>
-            </AnimatePresence>
+          <div className="grid md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            {/* Question */}
+            <div className="p-4 sm:p-6">
+              <div className="min-h-[5.25rem] sm:min-h-[5.5rem]">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.div
+                    key={state.q}
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: "blur(4px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(4px)" }}
+                    transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+                    className="min-w-0"
+                  >
+                    <span className="inline-block rounded-full border-2 border-border bg-lime px-2 py-0.5 text-[11px] font-bold">{question.topic}</span>
+                    <p className="mt-2 font-display text-lg leading-snug font-bold tracking-[-0.02em] sm:text-[1.4rem]">
+                      {question.prompt}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-            <div
-              className={cn(
-                "flex shrink-0 flex-col items-center rounded-base border-2 border-border bg-secondary-background px-2.5 py-1.5 shadow-shadow transition-colors duration-200",
-                secondsLeft <= 5 && !revealed && "bg-tomato text-white",
-              )}
-            >
-              <TimerIcon className="size-3.5" />
-              <span className="text-2xl leading-none font-extrabold tabular">
-                {String(secondsLeft).padStart(2, "0")}
-              </span>
-            </div>
-          </div>
-
-          {/* time bar */}
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full border-2 border-border bg-secondary-background">
-            <div
-              className="h-full origin-left bg-ink transition-transform ease-linear"
-              style={{
-                transform: `scaleX(${revealed ? 0 : 1 - state.tick / QUESTION_TICKS})`,
-                transitionDuration: state.tick === 0 ? "0ms" : `${TICK_MS}ms`,
-              }}
-            />
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            {question.options.map((opt, i) => {
-              const isCorrect = i === question.correct
-              const pickers = PLAYERS.filter((p) => plan[p.id][1] === i)
-              return (
+              {/* time bar */}
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full border-2 border-border bg-secondary-background">
                 <div
-                  key={`${state.q}-${i}`}
-                  className={cn(
-                    "relative flex min-h-14 min-w-0 items-center gap-2 rounded-base border-2 border-border bg-secondary-background px-2.5 py-2 text-[13px] font-semibold sm:px-3 sm:text-sm transition-[background-color,transform,box-shadow] duration-300 ease-(--ease-out-strong)",
-                    revealed && isCorrect && "-translate-y-0.5 bg-grass text-ink shadow-shadow",
-                    revealed && !isCorrect && pickers.length > 0 && "bg-tomato/25",
-                    revealed && !isCorrect && "text-foreground/60",
-                  )}
-                >
-                  <span className="grid size-6 shrink-0 place-items-center rounded-[4px] border-2 border-border bg-main text-xs font-extrabold">
-                    {"ABCD"[i]}
-                  </span>
-                  <span className="min-w-0 leading-tight break-words hyphens-auto">{opt}</span>
-                  <AnimatePresence>
-                    {revealed && pickers.length > 0 && (
-                      <motion.span
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ ...SPRING, delay: 0.05 * i }}
-                        className="ml-auto flex -space-x-2"
+                  className="h-full origin-left bg-ink transition-transform ease-linear"
+                  style={{
+                    transform: `scaleX(${revealed ? 0 : 1 - state.tick / QUESTION_TICKS})`,
+                    transitionDuration: state.tick === 0 ? "0ms" : `${TICK_MS}ms`,
+                  }}
+                />
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-2.5">
+                {question.options.map((opt, i) => {
+                  const isCorrect = i === question.correct
+                  const pickers = PLAYERS.filter((p) => plan[p.id][1] === i)
+                  return (
+                    <div
+                      key={`${state.q}-${i}`}
+                      className={cn(
+                        "relative flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl border-2 border-border bg-surface px-2.5 py-2 text-[13px] font-medium transition-[background-color,border-color,color] duration-300 ease-(--ease-out-strong) sm:px-3 sm:text-sm",
+                        revealed && isCorrect && "-translate-y-0.5 bg-grass text-ink shadow-shadow",
+                        revealed && !isCorrect && pickers.length > 0 && "bg-tomato/20",
+                        revealed && !isCorrect && "text-foreground/45",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "grid size-6 shrink-0 place-items-center rounded-md border-2 border-border bg-main text-xs font-bold transition-colors duration-300",
+                          revealed && isCorrect && "bg-grass text-ink",
+                        )}
                       >
-                        {pickers.map((p) => (
-                          <img
-                            key={p.id}
-                            src={avatarSrc(p.name)}
-                            style={{ backgroundColor: `#${p.bg}` }}
-                            alt=""
-                            className="size-6 rounded-full border-2 border-border bg-cream"
-                          />
-                        ))}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )
-            })}
+                        {revealed && isCorrect ? <CheckIcon className="size-3.5 stroke-[3]" /> : "ABCD"[i]}
+                      </span>
+                      <span className="min-w-0 leading-tight break-words hyphens-auto">{opt}</span>
+                      <AnimatePresence>
+                        {revealed && pickers.length > 0 && (
+                          <motion.span
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ ...SPRING, delay: 0.05 * i }}
+                            className="ml-auto flex -space-x-2"
+                          >
+                            {pickers.map((p) => (
+                              <img
+                                key={p.id}
+                                src={avatarSrc(p.name)}
+                                style={{ backgroundColor: `#${p.bg}` }}
+                                alt=""
+                                className="size-6 rounded-full bg-surface ring-2 ring-cream"
+                              />
+                            ))}
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Leaderboard */}
+            <div className="border-t-2 border-border bg-secondary-background p-4 sm:p-6 md:border-t-0 md:border-l-2">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-semibold">Leaderboard</span>
+                <span className="text-xs text-muted tabular">
+                  {revealed ? "Round results" : `${answeredIds.length}/4 answered`}
+                </span>
+              </div>
+              <LayoutGroup>
+                <ol className="flex flex-col gap-1.5">
+                  {ranked.map((p, idx) => (
+                    <motion.li
+                      key={p.id}
+                      layout={!reduce}
+                      transition={SPRING}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-lg border-2 border-border bg-surface px-2 py-1.5",
+                        idx === 0 && "bg-main",
+                      )}
+                    >
+                      <span className="w-4 text-center text-xs font-semibold text-foreground/60 tabular">{idx + 1}</span>
+                      <span className="relative">
+                        <img
+                          src={avatarSrc(p.name)}
+                          style={{ backgroundColor: `#${p.bg}` }}
+                          alt=""
+                          className="size-7 rounded-full border-2 border-border"
+                        />
+                        {idx === 0 && (
+                          <CrownIcon className="absolute -top-2 -right-1.5 size-3.5 rotate-12 fill-cream stroke-[2.25]" />
+                        )}
+                      </span>
+                      <span className="text-sm font-medium">{p.name}</span>
+                      {state.streaks[p.id] >= 2 && (
+                        <span className="flex items-center gap-0.5 text-xs font-semibold text-tomato">
+                          <FlameIcon className="size-3.5 fill-tomato" />
+                          {state.streaks[p.id]}
+                        </span>
+                      )}
+                      <span className="ml-auto flex items-center gap-2">
+                        <AnimatePresence mode="popLayout">
+                          {!revealed && answeredIds.includes(p.id) && (
+                            <motion.span
+                              key="check"
+                              initial={{ scale: 0.6, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              exit={{ scale: 0.8, opacity: 0 }}
+                              transition={SPRING}
+                              className="grid size-5 place-items-center rounded-full border-2 border-border bg-lime"
+                            >
+                              <CheckIcon className="size-2.5 stroke-[3.5]" />
+                            </motion.span>
+                          )}
+                          {revealed && state.gains[p.id] > 0 && (
+                            <motion.span
+                              key="gain"
+                              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0 }}
+                              transition={SPRING}
+                              className="rounded-md border-2 border-border bg-grass px-1.5 text-xs font-bold tabular"
+                            >
+                              +{state.gains[p.id]}
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
+                        <Score value={state.scores[p.id]} />
+                      </span>
+                    </motion.li>
+                  ))}
+                </ol>
+              </LayoutGroup>
+            </div>
           </div>
         </div>
 
-        {/* Leaderboard card */}
-        <div className="relative z-20 -mt-6 ml-auto w-[88%] rotate-[-1.5deg] rounded-[14px] border-2 border-border bg-secondary-background p-3 shadow-brutal-lg sm:-mt-8 sm:w-[78%] sm:p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-extrabold">Leaderboard</span>
-            <span className="text-xs font-semibold text-foreground/70 tabular">
-              {revealed ? "Round results" : `${answeredIds.length}/4 answered`}
-            </span>
-          </div>
-          <LayoutGroup>
-            <ol className="flex flex-col gap-1.5">
-              {ranked.map((p, idx) => (
-                <motion.li
-                  key={p.id}
-                  layout={!reduce}
-                  transition={SPRING}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-base border-2 border-border bg-cream px-2 py-1.5",
-                    idx === 0 && "bg-main",
-                  )}
-                >
-                  <span className="w-4 text-center text-xs font-extrabold tabular">{idx + 1}</span>
-                  <span className="relative">
-                    <img
-                      src={avatarSrc(p.name)}
-                      style={{ backgroundColor: `#${p.bg}` }}
-                      alt=""
-                      className="size-8 rounded-full border-2 border-border bg-cream"
-                    />
-                    {idx === 0 && (
-                      <CrownIcon className="absolute -top-2.5 -right-1.5 size-4 rotate-12 fill-main stroke-[2.5]" />
-                    )}
-                  </span>
-                  <span className="text-sm font-bold">{p.name}</span>
-                  {state.streaks[p.id] >= 2 && (
-                    <span className="flex items-center gap-0.5 text-xs font-bold text-tomato">
-                      <FlameIcon className="size-3.5 fill-tomato" />
-                      {state.streaks[p.id]}
-                    </span>
-                  )}
-                  <span className="ml-auto flex items-center gap-2">
-                    <AnimatePresence mode="popLayout">
-                      {!revealed && answeredIds.includes(p.id) && (
-                        <motion.span
-                          key="check"
-                          initial={{ scale: 0.6, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0.8, opacity: 0 }}
-                          transition={SPRING}
-                          className="grid size-5 place-items-center rounded-full border-2 border-border bg-lime"
-                        >
-                          <CheckIcon className="size-3 stroke-[3.5]" />
-                        </motion.span>
-                      )}
-                      {revealed && state.gains[p.id] > 0 && (
-                        <motion.span
-                          key="gain"
-                          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                          transition={SPRING}
-                          className="rounded-[4px] border-2 border-border bg-grass px-1.5 text-xs font-extrabold tabular"
-                        >
-                          +{state.gains[p.id]}
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                    <Score value={state.scores[p.id]} />
-                  </span>
-                </motion.li>
-              ))}
-            </ol>
-          </LayoutGroup>
+        {/* Corner chip: the round clock, hanging off the window's edge */}
+        <div
+          className={cn(
+            "absolute -top-4 right-3 z-20 flex rotate-[3deg] items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-semibold shadow-brutal-lg transition-colors duration-300 sm:-top-5 sm:-right-5 sm:px-4 sm:py-2.5",
+            secondsLeft <= 5 && !revealed
+              ? "border-tomato bg-tomato text-white"
+              : "border-border bg-surface text-foreground",
+          )}
+        >
+          <TimerIcon className="size-4" />
+          <span className="tabular">{String(secondsLeft).padStart(2, "0")}s</span>
+          <span className="font-medium opacity-70">left</span>
         </div>
 
         {/* Power-up earned chip */}
@@ -337,11 +351,11 @@ export function LiveGameCard({ className }) {
           {revealed && state.event && (
             <motion.div
               key={`${state.q}-${state.event.player}`}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, x: 24, rotate: 6, scale: 0.95 }}
-              animate={{ opacity: 1, x: 0, rotate: 3, scale: 1 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16, scale: 0.97 }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
               transition={SPRING}
-              className="absolute top-[42%] -right-3 z-30 flex items-center gap-2 rounded-base border-2 border-border bg-periwinkle px-3 py-2 text-sm font-bold shadow-shadow sm:-right-8"
+              className="absolute -bottom-4 left-4 z-30 flex items-center gap-2 rounded-xl border-2 border-border bg-periwinkle px-3 py-2 text-sm font-bold text-ink shadow-shadow sm:-bottom-5 sm:left-6"
             >
               <ZapIcon className="size-4 fill-main" />
               {state.event.player} earned {POWERUP_LABEL[state.event.powerUp]}
@@ -355,5 +369,5 @@ export function LiveGameCard({ className }) {
 
 function Score({ value }) {
   const display = useCountUp(value)
-  return <span className="w-14 text-right text-sm font-extrabold tabular">{display.toLocaleString()}</span>
+  return <span className="w-14 text-right text-sm font-semibold tabular">{display.toLocaleString()}</span>
 }

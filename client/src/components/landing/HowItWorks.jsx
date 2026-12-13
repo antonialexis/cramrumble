@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { CopyIcon, SparklesIcon, TimerIcon, UploadIcon } from "lucide-react"
+import { CopyIcon, SparklesIcon, TimerIcon, UploadIcon } from "@/components/icons"
 
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -72,7 +72,7 @@ function PanelTitle({ step, children }) {
 
 function UploadPanel() {
   return (
-    <div data-stamp data-glare className="flex h-full flex-col gap-5 rounded-[14px] border-2 border-border bg-cream p-5 shadow-brutal-lg">
+    <div data-stamp data-glare className="flex h-full flex-col gap-5 rounded-[14px] border-2 border-border bg-surface p-5 shadow-brutal-lg">
       <PanelTitle step={1}>Drop your notes</PanelTitle>
 
       <div className="grid place-items-center gap-2 rounded-[10px] border-2 border-dashed border-border bg-secondary-background px-4 py-7 text-center">
@@ -148,7 +148,7 @@ function GeneratePanel() {
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
               transition={SPRING}
               style={{ zIndex: 10 - i }}
-              className="absolute inset-x-0 bottom-0 rounded-[10px] border-2 border-border bg-cream p-3"
+              className="absolute inset-x-0 bottom-0 rounded-[10px] border-2 border-border bg-surface p-3"
             >
               {i === 0 ? (
                 <div className="flex flex-col gap-2">
@@ -200,7 +200,7 @@ function RoomPanel() {
     <div data-stamp data-glare className="flex h-full flex-col gap-5 rounded-[14px] border-2 border-border bg-tomato p-5 shadow-brutal-lg">
       <PanelTitle step={3}>Send the code</PanelTitle>
 
-      <div className="rounded-[10px] border-2 border-border bg-cream p-4 text-center">
+      <div className="rounded-[10px] border-2 border-border bg-surface p-4 text-center">
         <p className="text-xs font-bold tracking-wide uppercase">Room code</p>
         <p className="mt-1 font-mono text-3xl font-extrabold tracking-[0.12em] tabular">QZ7K4M</p>
         <Button variant="neutral" size="sm" className="mt-3 w-full font-bold" onClick={copy}>
@@ -208,7 +208,7 @@ function RoomPanel() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-3 rounded-[10px] border-2 border-border bg-cream p-3">
+      <div className="flex items-center gap-3 rounded-[10px] border-2 border-border bg-surface p-3">
         <AvatarGroup>
           {["Ava", "Marco", "Priya"].map((n, i) => (
             <Avatar key={n} size="sm">

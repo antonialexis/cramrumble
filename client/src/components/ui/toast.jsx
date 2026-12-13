@@ -8,7 +8,7 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
   XIcon,
-} from "lucide-react"
+} from "@/components/icons"
 
 import * as React from "react"
 
