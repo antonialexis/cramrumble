@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { AtSignIcon, MailIcon } from "lucide-react"
+import { AtSignIcon, MailIcon } from "@/components/icons"
 
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"

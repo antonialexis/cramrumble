@@ -1,6 +1,6 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useRef, useState } from "react"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon } from "@/components/icons"
 
 import { Button } from "@/components/ui/button"
 import { navigate } from "@/lib/router"

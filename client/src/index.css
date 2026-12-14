@@ -1,8 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/lexend";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/archivo/wdth.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Dashboard rail: docked sidebar when there's room in both directions, drawer otherwise */
+@custom-variant rail (@media (min-width: 48rem) and (min-height: 34rem));
+/* Short screens: the sidebar sheds height so it never needs to scroll */
+@custom-variant short (@media (max-height: 51.25rem));
+@custom-variant shorter (@media (max-height: 43.75rem));
 
 @theme inline {
     --color-main: var(--main);
@@ -22,21 +28,34 @@
     --spacing-boxShadowY: 4px;
     --spacing-reverseBoxShadowX: -4px;
     --spacing-reverseBoxShadowY: -4px;
-    --radius-base: 5px;
+    --radius-base: 6px;
     --font-weight-base: 500;
     --font-weight-heading: 700;
     --shadow-shadow: var(--shadow);
     --animate-marquee: marquee 5s linear infinite;
     --animate-marquee2: marquee2 5s linear infinite;
-    --font-sans: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;
-    --color-saffron: #ffb914;
-    --color-cream: #fff4e6;
-    --color-sky: #7ccbe0;
-    --color-tomato: #f25454;
-    --color-lime: #dcf55c;
-    --color-grass: #5fbf45;
-    --color-periwinkle: #8b93ff;
-    --color-ink: #111111;
+    /* neobrutalism.dev's own text face (DM Sans, 500 base / 700 heading) for everything you read,
+       and a heavy, slightly widened grotesk (Archivo) for headlines: bold, plain, confident. */
+    --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Archivo Variable", "DM Sans Variable", ui-sans-serif, sans-serif;
+    /* Editorial neobrutalism: calm paper canvas, ink lines and hard shadows,
+       one volt-yellow accent and a tight set of solid secondary fills. */
+    /* Theme-aware: canvas, card surface, muted text and the error ink flip in dark mode. */
+    --color-saffron: var(--paper);
+    --color-paper: var(--paper);
+    --color-surface: var(--surface);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    /* Constant light: text and lines on ink panels stay light in both themes. */
+    --color-cream: #fffdf8;
+    --color-sky: #9fd0ec;
+    --color-tomato: #ef4f4a;
+    --color-lime: #cbe77e;
+    --color-grass: #3fae67;
+    --color-periwinkle: #aeb3ff;
+    --color-ink: #121214;
+    --color-ink-soft: #232327;
+    --color-muted: var(--muted);
     --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
     --color-chart-active-dot: var(--chart-active-dot);
@@ -60,21 +79,45 @@
 }
 
 :root {
-    --background: #fff4e6;
-    --secondary-background: #fffdf8;
-    --main: #ffde21;
-    --ring: oklch(0% 0 0);
-    --foreground: oklch(0% 0 0);
-    --main-foreground: oklch(0% 0 0);
-    --border: oklch(0% 0 0);
-    --overlay: oklch(0% 0 0 / 0.8);
+    --paper: #f3eee4;
+    --surface: #fffdf8;
+    --muted: #5f5a52;
+    --danger: #b3261e;
+    --danger-soft: #fff0ee;
+    --background: #fffdf8;
+    --secondary-background: #f8f4ec;
+    --main: #ffd21a;
+    --ring: #121214;
+    --foreground: #121214;
+    --main-foreground: #121214;
+    --border: #121214;
+    --overlay: rgb(18 18 20 / 0.6);
     --shadow: 4px 4px 0px 0px var(--border);
-    --chart-1: #ffde21;
+    --chart-1: #ffd21a;
     --chart-2: #7A83FF;
     --chart-3: #FF4D50;
     --chart-4: #00D696;
     --chart-5: #0099FF;
     --chart-active-dot: #000;
+}
+
+/* Dark: neobrutalism.dev's dark recipe. Surfaces go charcoal and text goes light,
+   while borders and hard shadows stay pure black and the volt accent keeps black text. */
+.dark {
+    --paper: #1d1d21;
+    --surface: #2b2b30;
+    --muted: #aaa398;
+    --danger: #ff8a80;
+    --danger-soft: rgb(239 79 74 / 0.16);
+    --background: #2b2b30;
+    --secondary-background: #232327;
+    --foreground: #f3eee4;
+    --main-foreground: #121214;
+    --border: #000000;
+    --ring: #f3eee4;
+    --overlay: rgb(0 0 0 / 0.72);
+    --shadow: 4px 4px 0px 0px var(--border);
+    --chart-active-dot: #fff;
 }
 
 @layer base {
@@ -87,11 +130,11 @@
     }
 }
   body, .scrollbar {
-    --sb-track-color: #ffffff;
-    --sb-thumb-color: #000000;
+    --sb-track-color: transparent;
+    --sb-thumb-color: var(--foreground);
 }
   .scrollbar::-webkit-scrollbar {
-    width: 16px;
+    width: 10px;
 }
   .scrollbar::-webkit-scrollbar-track {
     background: var(--sb-track-color);
@@ -117,39 +160,55 @@
   }
   body {
     @apply bg-saffron font-sans text-foreground antialiased;
-    background-image: radial-gradient(rgb(17 17 17 / 0.22) 1.15px, transparent 1.35px);
-    background-size: 22px 22px;
-    font-feature-settings: "ss01";
+    font-weight: var(--font-weight-base);
+    letter-spacing: -0.005em;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3 {
+    font-family: var(--font-display);
+    font-stretch: 112%;
     text-wrap: balance;
     letter-spacing: -0.025em;
   }
   p { text-wrap: pretty; }
   ::selection {
-    background: var(--color-ink);
-    color: var(--main);
+    background: var(--main);
+    color: var(--color-ink);
   }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--ring);
     outline-offset: 3px;
   }
   a, button, [role="button"], [role="tab"], label[for] { cursor: pointer; }
   input { caret-color: var(--color-tomato); }
   html {
-    scrollbar-color: var(--color-ink) var(--color-saffron);
+    scrollbar-color: var(--foreground) var(--paper);
   }
 }
 
+/* Hard offset elevation: shadow (4px) for controls, lg for panels, xl for showcase pieces. */
+@utility shadow-brutal-sm {
+  box-shadow: 2px 2px 0 0 var(--border);
+}
 @utility shadow-brutal-lg {
   box-shadow: 6px 6px 0 0 var(--border);
 }
 @utility shadow-brutal-xl {
   box-shadow: 10px 10px 0 0 var(--border);
 }
+@utility font-display {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+}
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+/* Horizontal strips that scroll by touch, wheel or their own arrow buttons */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Press feedback shared by brutal buttons (Emil: 0.97, 160ms strong ease-out) */
@@ -159,7 +218,7 @@
   transition-timing-function: var(--ease-out-strong);
 }
 [data-slot="button"]:active:not([data-disabled]) {
-  transform: translate(var(--spacing-boxShadowX), var(--spacing-boxShadowY)) scale(0.97);
+  transform: translate(var(--spacing-boxShadowX), var(--spacing-boxShadowY)) scale(0.98);
 }
 
 @keyframes float-y {
@@ -194,4 +253,45 @@
   h1, h2, h3, h4, p, li, dt, dd, label, td, th, blockquote {
     overflow-wrap: break-word;
   }
+}
+
+/* Settings → Animations → Reduced: CSS animation and transition timing collapse too. */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Theme switch: a quick crossfade (View Transitions, where supported). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Dark mode: the light accents (volt, lime, sky, periwinkle) keep black text, as on
+   neobrutalism.dev. Without this, anything that inherits the light foreground goes
+   pale on yellow. Covers state variants (hover, highlighted, open, checked…) too. */
+.dark
+  :is(
+    .bg-main, .bg-lime, .bg-sky, .bg-periwinkle,
+    [class*="hover:bg-main "]:hover, [class$="hover:bg-main"]:hover,
+    .group:hover > [class*="group-hover:bg-main"],
+    [class*="focus:bg-main"]:focus, [class*="focus-visible:bg-main"]:focus-visible,
+    [class*="active:bg-main"]:active,
+    [data-highlighted][class*="data-highlighted:bg-main"],
+    [data-popup-open][class*="data-popup-open:bg-main"],
+    [data-active][class*="data-active:bg-main"],
+    [data-checked][class*="data-checked:bg-main"],
+    [data-pressed][class*="data-pressed:bg-main"],
+    [data-indeterminate][class*="data-indeterminate:bg-main"],
+    [aria-pressed="true"][class*="aria-pressed:bg-main"],
+    [aria-selected="true"][class*="aria-selected:bg-main"]
+  ) {
+  color: var(--main-foreground);
+  & :is(.text-foreground, .text-cream, [class*="text-foreground/"]) { color: var(--main-foreground); }
+  & :is(.text-muted, [class*="text-muted/"], [class*="text-foreground/"]) { color: rgb(18 18 20 / 0.68); }
 }

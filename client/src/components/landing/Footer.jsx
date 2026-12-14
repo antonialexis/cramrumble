@@ -23,10 +23,10 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t-2 border-border bg-cream px-4 py-14 sm:px-6">
+    <footer className="border-t-2 border-border bg-surface px-4 py-14 sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-col justify-between gap-10 md:flex-row">
         <div className="max-w-xs">
-          <Logo />
+          <Logo className="h-20 sm:h-24" sizes="(min-width: 640px) 157px, 131px" />
           <p className="mt-4 font-medium">
             For students who would rather play than re-read the same page five times.
           </p>

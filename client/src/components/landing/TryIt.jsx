@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { ArrowRightIcon, CheckIcon, FlameIcon, LightbulbIcon, RotateCcwIcon, TimerIcon, XIcon } from "lucide-react"
+import { ArrowRightIcon, CheckIcon, FlameIcon, LightbulbIcon, RotateCcwIcon, TimerIcon, XIcon } from "@/components/icons"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -186,7 +186,7 @@ export function TryIt() {
             ref={sectionRef}
             data-tilt="2.5"
             data-glare
-            className="rounded-[18px] border-2 border-border bg-cream p-5 shadow-brutal-xl sm:p-8"
+            className="rounded-[18px] border-2 border-border bg-surface p-5 shadow-brutal-xl sm:p-8"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">

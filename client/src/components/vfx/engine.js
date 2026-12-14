@@ -11,15 +11,16 @@
  */
 
 export const COLORS = {
-  line: "#5d64d8", // deep periwinkle outline
-  peri: "#8b93ff",
-  periSoft: "rgba(139, 147, 255, 0.42)",
-  periPale: "rgba(205, 208, 255, 0.95)",
-  shade: "rgba(139, 147, 255, 0.3)",
-  white: "rgba(255, 255, 255, 0.96)",
-  pink: "#f25454",
-  gold: "#ffde21",
-  ink: "#111111",
+  // Ink and volt only: effects read as print marks, not cartoon confetti.
+  line: "#121214",
+  peri: "#ffd21a",
+  periSoft: "rgba(255, 210, 26, 0.35)",
+  periPale: "rgba(255, 253, 248, 0.96)",
+  shade: "rgba(18, 18, 20, 0.16)",
+  white: "rgba(255, 253, 248, 0.98)",
+  pink: "#ffd21a",
+  gold: "#ffd21a",
+  ink: "#121214",
 }
 
 export const TAU = Math.PI * 2

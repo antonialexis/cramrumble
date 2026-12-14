@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { Parallax } from "./Parallax"
 
 const TONES = {
-  cream: "bg-cream",
+  cream: "bg-surface",
   main: "bg-main",
   sky: "bg-sky",
   tomato: "bg-tomato",

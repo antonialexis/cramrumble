@@ -7,7 +7,7 @@ import { onScrollLayout, prefersReducedMotion, subscribeScroll } from "../parall
 import { subscribePointer } from "../pointer/pointerEngine"
 import { TornEdge } from "./TornEdge"
 
-const AFTER_BG = { transparent: "", cream: "bg-cream", ink: "bg-ink" }
+const AFTER_BG = { transparent: "", cream: "bg-surface", ink: "bg-ink" }
 
 // Deterministic scatter so the letters always fly in from the same places.
 const scatter = (i, n, axis) => {

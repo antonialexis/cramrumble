@@ -28,21 +28,23 @@ async function callMock(method, path, { body, token }) {
 }
 
 /**
- * @param {"GET"|"POST"|"PATCH"|"DELETE"} method
+ * @param {"GET"|"POST"|"PUT"|"DELETE"} method
  * @param {string} path Path after `/api`, e.g. `/auth/login`.
  */
 export async function apiRequest(method, path, { body, token } = {}) {
   if (FORCE_MOCKS) return callMock(method, path, { body, token })
 
+  // multipart uploads (SPEC §4.3 option A) let the browser set the boundary header
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData
   let res
   try {
     res = await fetch(`${API_ORIGIN}/api${path}`, {
       method,
       headers: {
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     })
   } catch {
     if (DEV_FALLBACK) {
@@ -77,3 +79,55 @@ export const loginUser = ({ email, password }) => apiRequest("POST", "/auth/logi
 
 /** GET /api/auth/me → 200 { user } */
 export const fetchMe = (token) => apiRequest("GET", "/auth/me", { token })
+
+/* ---------- §4.3 Notes ---------- */
+
+/** GET /api/notes → 200 { notes } (no extractedText) */
+export const listNotes = (token) => apiRequest("GET", "/notes", { token })
+
+/**
+ * POST /api/notes → 201 { note }
+ * Pass `{ file, title? }` for an upload (multipart) or `{ title, text }` for pasted text.
+ */
+export function createNote(token, { file, title, text }) {
+  if (file) {
+    const form = new FormData()
+    form.append("file", file)
+    if (title) form.append("title", title)
+    return apiRequest("POST", "/notes", { token, body: form })
+  }
+  return apiRequest("POST", "/notes", { token, body: { title, text } })
+}
+
+/** DELETE /api/notes/:id → 200 { deletedId } */
+export const deleteNote = (token, id) => apiRequest("DELETE", `/notes/${encodeURIComponent(id)}`, { token })
+
+/* ---------- §4.4 Quizzes ---------- */
+
+/** GET /api/quizzes → 200 { quizzes } (questionCount, no questions) */
+export const listQuizzes = (token) => apiRequest("GET", "/quizzes", { token })
+
+/** POST /api/quizzes/generate → 201 { quiz } */
+export const generateQuiz = (token, { noteId, title, questionCount = 10, difficulty = "mixed" }) =>
+  apiRequest("POST", "/quizzes/generate", {
+    token,
+    body: { noteId, ...(title ? { title } : {}), questionCount, difficulty },
+  })
+
+/** DELETE /api/quizzes/:id → 200 { deletedId } */
+export const deleteQuiz = (token, id) => apiRequest("DELETE", `/quizzes/${encodeURIComponent(id)}`, { token })
+
+/* ---------- §4.5 Results & weak topics ---------- */
+
+/** GET /api/results?mode&page&limit → 200 { results, pagination } */
+export function listResults(token, { mode, page = 1, limit = 20 } = {}) {
+  const q = new URLSearchParams({ page: String(page), limit: String(limit) })
+  if (mode) q.set("mode", mode)
+  return apiRequest("GET", `/results?${q}`, { token })
+}
+
+/** GET /api/results/:id → 200 { result } (full GameResult, every player). 403 FORBIDDEN, 404 NOT_FOUND. */
+export const fetchResult = (token, id) => apiRequest("GET", `/results/${encodeURIComponent(id)}`, { token })
+
+/** GET /api/results/weak-topics → 200 { threshold, weakTopics, allTopics } */
+export const fetchWeakTopics = (token) => apiRequest("GET", "/results/weak-topics", { token })

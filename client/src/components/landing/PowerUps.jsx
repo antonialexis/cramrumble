@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { ChevronsUpIcon, HandCoinsIcon, ScissorsIcon, ShuffleIcon } from "lucide-react"
+import { ChevronsUpIcon, HandCoinsIcon, ScissorsIcon, ShuffleIcon } from "@/components/icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -143,12 +143,12 @@ export function PowerUps() {
                 >
                   <span className="flex items-center justify-between">
                     <span className="text-[10px] font-extrabold tracking-wide uppercase sm:text-xs">Power-up</span>
-                    <span className="grid size-7 place-items-center rounded-full border-2 border-border bg-cream text-xs font-extrabold">
+                    <span className="grid size-7 place-items-center rounded-full border-2 border-border bg-surface text-xs font-extrabold">
                       {i + 1}
                     </span>
                   </span>
                   <span className="grid place-items-center">
-                    <span className="grid size-12 place-items-center rounded-full border-2 border-border bg-cream shadow-shadow sm:size-14 md:size-20">
+                    <span className="grid size-12 place-items-center rounded-full border-2 border-border bg-surface shadow-shadow sm:size-14 md:size-20">
                       <p.icon className="size-6 sm:size-8 md:size-10" />
                     </span>
                   </span>

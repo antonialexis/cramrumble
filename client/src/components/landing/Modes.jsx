@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { BookOpenIcon, ChevronDownIcon, PartyPopperIcon, RepeatIcon, SwordsIcon, TimerIcon } from "lucide-react"
+import { BookOpenIcon, ChevronDownIcon, PartyPopperIcon, RepeatIcon, SwordsIcon, TimerIcon } from "@/components/icons"
 
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -67,7 +67,7 @@ export function Modes() {
   const reduce = useReducedMotion()
 
   return (
-    <section id="modes" className="relative bg-cream px-4 py-24 sm:px-6 lg:py-32">
+    <section id="modes" className="relative bg-surface px-4 py-24 sm:px-6 lg:py-32">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-2 border-b-2 border-border bg-ink" />
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -162,7 +162,7 @@ function CramDemo() {
           <ChevronDownIcon className={cn("transition-transform duration-200", open && "rotate-180")} />
         </CollapsibleTrigger>
         <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0">
-          <p className="mt-3 rounded-base border-2 border-border bg-cream p-4 font-medium">
+          <p className="mt-3 rounded-base border-2 border-border bg-surface p-4 font-medium">
             The second law of thermodynamics: entropy of an isolated system never decreases. It
             rises during irreversible processes and stays constant only for idealised reversible
             ones.
@@ -224,15 +224,15 @@ function PartyCalculator() {
       </div>
 
       <dl className="grid grid-cols-3 gap-2 text-center text-sm">
-        <div className="rounded-base border-2 border-border bg-cream p-2">
+        <div className="rounded-base border-2 border-border bg-surface p-2">
           <dt className="text-xs font-semibold min-[400px]:text-sm">Speed</dt>
           <dd className="text-lg font-extrabold tabular">{base}</dd>
         </div>
-        <div className="rounded-base border-2 border-border bg-cream p-2">
+        <div className="rounded-base border-2 border-border bg-surface p-2">
           <dt className="text-xs font-semibold min-[400px]:text-sm">Streak</dt>
           <dd className="text-lg font-extrabold tabular">+{bonus}</dd>
         </div>
-        <div className={cn("rounded-base border-2 border-border p-2 transition-colors duration-200", double ? "bg-periwinkle" : "bg-cream")}>
+        <div className={cn("rounded-base border-2 border-border p-2 transition-colors duration-200", double ? "bg-periwinkle" : "bg-surface")}>
           <dt className="text-xs font-semibold min-[400px]:text-sm">Multiplier</dt>
           <dd className="text-lg font-extrabold tabular">×{double ? 2 : 1}</dd>
         </div>
@@ -261,7 +261,7 @@ function TeamRelay() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-5 rounded-[12px] border-2 border-border bg-cream p-5">
+    <div className="flex h-full flex-col gap-5 rounded-[12px] border-2 border-border bg-surface p-5">
       <div className="flex items-center justify-between font-extrabold">
         <span className="tabular">Red {redShown.toLocaleString()}</span>
         <span className="tabular">{blueShown.toLocaleString()} Blue</span>
@@ -298,7 +298,7 @@ function TeamRelay() {
                       key={name}
                       className={cn(
                         "flex items-center gap-2 rounded-base border-2 border-border px-2 py-1 transition-[background-color,transform] duration-300 ease-(--ease-out-strong)",
-                        isActive ? "translate-x-1 bg-main" : "bg-cream",
+                        isActive ? "translate-x-1 bg-main" : "bg-surface",
                       )}
                     >
                       <img src={avatarSrc(name)}

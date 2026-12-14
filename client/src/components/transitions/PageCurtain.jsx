@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
 
-import { LogoMark } from "@/components/landing/Logo"
+import { Logo } from "@/components/landing/Logo"
 import { TornEdge } from "@/components/landing/chapters/TornEdge"
 import { EASE_IN_OUT } from "@/components/landing/motion-tokens"
 import { prefersReducedMotion } from "@/components/landing/parallax/scrollEngine"
@@ -124,11 +124,8 @@ export function PageCurtain({ state, onCovered, onRevealed }) {
                 animate={state === "cover" ? { rotate: [0, -8, 6, 0], scale: [0.6, 1.08, 1] } : { scale: 1 }}
                 transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
               >
-                <LogoMark className="size-16 drop-shadow-[4px_4px_0_#ffde21]" />
+                <Logo priority className="h-auto w-[min(70vw,20rem)]" sizes="(min-width: 640px) 320px, 70vw" />
               </motion.div>
-              <span className="text-2xl font-extrabold tracking-tight">
-                Cram<span className="text-tomato">Rumble</span>
-              </span>
             </div>
           )}
         </motion.div>
