@@ -1,57 +1,45 @@
 # CramRumble
 
-**Upload notes. Generate a quiz with AI. Compete with friends in real time.**
+**Upload notes and generate multiple-choice study quizzes with AI.**
 
-CramRumble is a full-stack MERN and Socket.io web application that turns study notes (PDF, DOCX, TXT, or pasted text) into multiple-choice quizzes using the Google Gemini API. Players can review solo or join real-time multiplayer rooms with a 6-digit room code.
+CramRumble turns study notes (PDF, DOCX, TXT, or pasted text) into quizzes using the Google Gemini API. The dashboard lets you manage notes and generated quizzes and view saved match history and weak topics. Real-time multiplayer is in development.
 
 [Technical Specification](docs/SPEC.md) | [Agent & Repo Rules](AGENTS.md)
-
----
-
-## Demo & Screenshots
-
-- **Live Demo:** `[Add deployed URL here]`
-
-| Landing Page | Quiz Studio | Live Multiplayer Room |
-| :--- | :--- | :--- |
-| `![Landing Page](docs/screenshots/landing.png)` | `![Quiz Studio](docs/screenshots/studio.png)` | `![Live Room](docs/screenshots/room.png)` |
 
 ---
 
 ## Core Features
 
 - **Notes-to-quiz AI pipeline.** Upload `.pdf`, `.docx`, `.txt`, or pasted text (up to 5,000 words) to generate 5 to 30 multiple-choice questions (`easy`, `medium`, `hard`, or `mixed`) with explanations and topic tags via Gemini Structured Outputs.
-- **Question editor.** Review, edit, or manually create quizzes before launching a session.
+- **Quiz library and REST API.** Browse and delete generated quizzes in the dashboard. The API also supports viewing individual quizzes, manual creation, and editing. A question editor in the dashboard is planned.
+- **Match history and weak topics.** The dashboard and Results API read saved match results, including rankings, accuracy, and topics below 70% accuracy.
+
+### Planned Gameplay
+
 - **Three game modes on one engine.**
   - **Cram Mode.** Untimed solo or group review with accuracy-only scoring and immediate explanations after each question.
   - **Party Mode.** Timed multiplayer with speed and streak scoring plus four power-ups (`50/50`, `Double Points`, `Scramble Options`, and `Steal Points`).
   - **Team Battle.** Red vs. Blue round-robin relay where one active runner per team answers each question while teammates spectate.
-- **Guest join and reconnect.** Players join rooms with a 6-digit code and display name (no account required) and can reconnect within a 60-second grace window.
-- **Results and weak topics report.** Tracks post-game rankings, accuracy, and per-topic performance, flagging topics below 70% accuracy for review.
+- **Guest join and reconnect.** Players will be able to join with a six-character room code and a display name and reconnect within a 60-second grace window.
 
 ---
 
 ## Architecture
 
-Live room state stays in server memory (`Map<string, RoomState>`) during active matches. Only completed matches are written to MongoDB.
+The React client uses the Express REST API for authentication, notes, quizzes, and results. The planned Socket.io room engine will keep live `RoomState` in memory and save completed matches to MongoDB.
 
 ```mermaid
 flowchart LR
   Client["Client (React + Vite)"]
   API["Express REST API (/api)"]
-  Extract["extractText (PDF, DOCX, TXT)"]
+  Extract["extractText (PDF, DOCX, TXT, pasted text)"]
   Gemini["Google Gemini API"]
-  Socket["Socket.io Server"]
-  Memory["In-Memory RoomState Map"]
   DB[("MongoDB")]
 
-  Client -- "REST (JWT)" --> API
+  Client -- "REST (JWT on protected routes)" --> API
   API --> Extract
   API --> Gemini
   API --> DB
-  Client <-- "WebSocket (Auth or Guest)" --> Socket
-  Socket <--> Memory
-  Socket -- "Persist on finish" --> DB
 ```
 
 ---
@@ -61,8 +49,8 @@ flowchart LR
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend (`/client`)** | React 19, Vite 8, Tailwind CSS 4, React Hook Form, Zod, Motion, Recharts, Three.js, `socket.io-client` (planned) |
-| **Backend (`/server`)** | Node.js, Express 5, Mongoose 9, Socket.io 4, JWT (`jsonwebtoken`), `bcryptjs` |
-| **Database & Live State** | MongoDB (`users`, `notes`, `quizzes`, `game_results`) and in-memory `Map` for live rooms |
+| **Backend (`/server`)** | Node.js, Express 5, Mongoose 9, JWT (`jsonwebtoken`), `bcryptjs`, Socket.io 4 (room engine planned) |
+| **Database** | MongoDB (`users`, `notes`, `quizzes`, `game_results`) |
 | **AI & File Parsing** | Google Gemini API (`@google/genai` Structured Outputs), `multer` (`memoryStorage`), `pdf-parse`, `mammoth` |
 | **Linting** | Oxlint (`/client`) |
 | **Deployment** | Vercel (Frontend), Render or Railway (Backend) |
@@ -75,9 +63,11 @@ CramRumble is under active development against [docs/SPEC.md](docs/SPEC.md).
 
 - [x] Monorepo architecture and full API/Socket specification (`docs/SPEC.md`)
 - [x] Backend auth (`/api/auth`), notes extraction (`/api/notes`), and Gemini quiz generation/CRUD (`/api/quizzes`)
+- [x] Backend Results API (`/api/results`) for match history, match details, and weak topics
 - [x] Frontend landing page, authentication pages, and dev mock API fallback
-- [ ] Backend Socket.io room engine (`cram`, `party`, `team_battle`) and `/api/results` endpoints
-- [ ] Frontend notes upload, quiz studio, live game rooms, and results views
+- [x] Frontend dashboard with notes upload, quiz generation, quiz library, match history, and weak topics
+- [ ] Backend Socket.io room engine and completed match persistence
+- [ ] Frontend question editor and live game rooms
 - [ ] Automated API, Socket.io, and E2E test suite in `/tests`
 
 ---
@@ -86,7 +76,7 @@ CramRumble is under active development against [docs/SPEC.md](docs/SPEC.md).
 
 ### Prerequisites
 
-- **Node.js** 20.19+ or 22.12+ (required by Vite 8 and `node --watch`) and **npm**
+- **Node.js** 22.12 or later and **npm**
 - **MongoDB** running locally (`mongodb://127.0.0.1:27017/cramrumble`) or a MongoDB Atlas connection string
 - **Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/) (optional if you only test auth and note extraction, required for AI quiz generation)
 
@@ -112,7 +102,7 @@ cd cramrumble
    cp .env.example .env
    ```
 
-3. Update `server/.env` with your local values. The server requires `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` on startup, and needs `GEMINI_API_KEY` to generate quizzes (`PORT` defaults to `5000`, `JWT_EXPIRES_IN` to `7d`, and `GEMINI_MODEL` to `gemini-3.1-flash-lite`).
+3. Update `server/.env` with your local values. Set `MONGODB_URI` and `JWT_SECRET` to start the server. Set `GEMINI_API_KEY` to enable quiz generation. `CLIENT_URL` defaults to `http://localhost:5173`, `PORT` to `5000`, `JWT_EXPIRES_IN` to `7d`, and `GEMINI_MODEL` to `gemini-2.5-flash`.
 
 4. Start the backend in watch mode:
 
@@ -179,7 +169,7 @@ Run each command from its workspace folder (`/client` or `/server`).
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Start the Express server with `node --watch server.js` |
-| `npm start` | Start the Express server in production mode (`node server.js`) |
+| `npm start` | Start the Express server with `node server.js`. `NODE_ENV` defaults to `development`. |
 | `npm test` | Placeholder test script (exits with an error until tests are configured) |
 
 ---
@@ -194,23 +184,22 @@ cramrumble/
 │   └── SPEC.md                # Single source of truth (schemas, REST API, Socket events)
 ├── client/                    # React + Vite + Tailwind CSS frontend
 │   ├── src/
-│   │   ├── components/        # Landing, auth, and shared UI components
+│   │   ├── components/        # Landing, auth, dashboard, and shared UI components
 │   │   ├── mocks/             # Dev mock API fallback
 │   │   └── App.jsx
 │   ├── .env.example
 │   └── package.json
-├── server/                    # Express + Mongoose + Socket.io backend
-│   ├── config/                # Environment validation and MongoDB connection
-│   ├── middleware/            # JWT auth and unified error handling
-│   ├── models/                # Mongoose models (User, Note, Quiz)
-│   ├── routes/                # REST route handlers (auth, notes, quizzes)
-│   ├── services/              # OCR-ready extractText and Gemini quiz generator
-│   ├── utils/                 # AppError helper
-│   ├── app.js                 # Express app setup
-│   ├── server.js              # HTTP server bootstrap and graceful shutdown
-│   ├── .env.example
-│   └── package.json
-└── tests/                     # QA fixtures and integration test scripts (planned)
+└── server/                    # Express + Mongoose backend
+    ├── config/                # Environment validation and MongoDB connection
+    ├── middleware/            # JWT auth and unified error handling
+    ├── models/                # Mongoose models (User, Note, Quiz, GameResult)
+    ├── routes/                # REST route handlers (auth, notes, quizzes, results)
+    ├── services/              # OCR-ready extractText and Gemini quiz generator
+    ├── utils/                 # AppError helper
+    ├── app.js                 # Express app setup
+    ├── server.js              # HTTP server bootstrap and graceful shutdown
+    ├── .env.example
+    └── package.json
 ```
 
 ---
@@ -227,7 +216,7 @@ See [docs/SPEC.md](docs/SPEC.md) for complete request bodies, response shapes, e
 | **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Public / Bearer JWT (`me`) |
 | **Notes** | `POST /api/notes`, `GET /api/notes`, `GET /api/notes/:id`, `DELETE /api/notes/:id` | Bearer JWT |
 | **Quizzes** | `POST /api/quizzes/generate`, `POST /api/quizzes`, `GET /api/quizzes`, `GET /api/quizzes/:id`, `PUT /api/quizzes/:id`, `DELETE /api/quizzes/:id` | Bearer JWT |
-| **Results** *(planned)* | `GET /api/results`, `GET /api/results/weak-topics`, `GET /api/results/:id` | Bearer JWT |
+| **Results** | `GET /api/results`, `GET /api/results/weak-topics`, `GET /api/results/:id` | Bearer JWT |
 
 All `4xx` and `5xx` REST responses return `{ "error": { "code": "ERROR_CODE", "message": "..." } }`.
 
@@ -273,14 +262,14 @@ Key project rules:
    - `MONGODB_URI` pointing to your MongoDB Atlas cluster
    - `JWT_SECRET` set to a strong random string
    - `JWT_EXPIRES_IN=7d`
-   - `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.1-flash`
+   - `GEMINI_API_KEY` for quiz generation. `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
 
 ### Frontend (Vercel)
 
 1. Import this repository in Vercel and set the root directory to `client`.
 2. Keep the Vite defaults (build command `npm run build`, output directory `dist`).
 3. Set `VITE_API_URL` to your deployed backend URL (without a trailing `/api`) and `VITE_USE_MOCKS=false`.
-4. Redeploy if you update `CLIENT_URL` on the backend so CORS matches the exact Vercel domain.
+4. Set the backend's `CLIENT_URL` to the exact frontend origin and redeploy the backend to apply the CORS setting.
 
 ---
 
