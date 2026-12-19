@@ -64,6 +64,25 @@ function readToken(token) {
   }
 }
 
+/** For the mock Socket.io server (mockSocket.js): the socket handshake's `auth.token` → `{ id, username }` or null. */
+export function mockSocketUser(token) {
+  const payload = readToken(token)
+  return payload ? { id: payload.id, username: payload.username } : null
+}
+
+/** For the mock Socket.io server: a stored quiz with its questions (seeding first, like the REST routes). */
+export async function mockQuizForRoom(id) {
+  await seedOnce()
+  return readStore("quizzes").find((z) => z._id === id) ?? null
+}
+
+/** For the mock Socket.io server: persist a finished game (SPEC §2.4 game_results) and return its id. */
+export function mockSaveResult(doc) {
+  const _id = objectId()
+  writeStore("results", [...readStore("results"), { _id, ...doc, createdAt: new Date().toISOString() }])
+  return _id
+}
+
 const wait = () => new Promise((r) => setTimeout(r, LATENCY[0] + Math.random() * (LATENCY[1] - LATENCY[0])))
 
 const fail = (status, code, message) => {
@@ -164,6 +183,45 @@ function owned(kind, id, user) {
   if (!row) fail(404, "NOT_FOUND", "Not found.")
   if (row.userId !== user._id) fail(403, "FORBIDDEN", "You don't have access to this.")
   return row
+}
+
+/** Quiz fields per SPEC §2.3. Questions keep their _id; new ones get one. */
+function validQuizFields(body, { partial }) {
+  const bad = (message) => fail(400, "VALIDATION_ERROR", message)
+  const str = (v) => (typeof v === "string" ? v.trim() : null)
+  const out = {}
+  if (!partial || body.title !== undefined) {
+    const title = str(body.title)
+    if (!title) bad("Give the quiz a title.")
+    if (title.length > 120) bad("Titles are 120 characters at most.")
+    out.title = title
+  }
+  if (body.description !== undefined) {
+    const d = str(body.description) ?? ""
+    if (d.length > 500) bad("Descriptions are 500 characters at most.")
+    out.description = d
+  }
+  if (body.difficulty !== undefined) {
+    if (!DIFFICULTIES.includes(body.difficulty)) bad("Unknown difficulty.")
+    out.difficulty = body.difficulty
+  }
+  if (!partial || body.questions !== undefined) {
+    const qs = body.questions
+    if (!Array.isArray(qs) || qs.length < 1 || qs.length > 30) bad("A quiz needs between 1 and 30 questions.")
+    out.questions = qs.map((q, i) => {
+      const n = `Question ${i + 1}`
+      const prompt = str(q?.prompt), topic = str(q?.topic), explanation = str(q?.explanation)
+      if (!prompt || prompt.length > 500) bad(`${n}: the question needs 1–500 characters.`)
+      if (!Array.isArray(q.options) || q.options.length !== 4) bad(`${n}: needs exactly 4 answers.`)
+      const options = q.options.map((o) => str(o))
+      if (options.some((o) => !o || o.length > 200)) bad(`${n}: every answer needs 1–200 characters.`)
+      if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3) bad(`${n}: mark the right answer.`)
+      if (!topic || topic.length > 80) bad(`${n}: the topic needs 1–80 characters.`)
+      if (!explanation || explanation.length > 600) bad(`${n}: the explanation needs 1–600 characters.`)
+      return { _id: typeof q._id === "string" && q._id ? q._id : objectId(), prompt, options, correctIndex: q.correctIndex, topic, explanation }
+    })
+  }
+  return out
 }
 
 const MIME_SOURCE = {
@@ -295,6 +353,37 @@ const dataRoutes = [
       updatedAt: now,
     }
     writeStore("quizzes", [quiz, ...readStore("quizzes")])
+    return { quiz }
+  }],
+
+  ["GET", /^\/quizzes\/([^/]+)$/, async ({ token, params: [id] }) => {
+    const user = await requireUser(token)
+    return { quiz: owned("quizzes", id, user) }
+  }],
+
+  ["POST", /^\/quizzes$/, async ({ token, body = {} }) => {
+    const user = await requireUser(token)
+    const fields = validQuizFields(body, { partial: false })
+    const now = new Date().toISOString()
+    const quiz = {
+      _id: objectId(),
+      userId: user._id,
+      noteId: typeof body.noteId === "string" ? body.noteId : null,
+      description: "",
+      difficulty: "mixed",
+      ...fields,
+      createdAt: now,
+      updatedAt: now,
+    }
+    writeStore("quizzes", [quiz, ...readStore("quizzes")])
+    return { quiz }
+  }],
+
+  ["PUT", /^\/quizzes\/([^/]+)$/, async ({ token, params: [id], body = {} }) => {
+    const user = await requireUser(token)
+    const current = owned("quizzes", id, user)
+    const quiz = { ...current, ...validQuizFields(body, { partial: true }), updatedAt: new Date().toISOString() }
+    writeStore("quizzes", readStore("quizzes").map((z) => (z._id === id ? quiz : z)))
     return { quiz }
   }],
 

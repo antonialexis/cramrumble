@@ -14,7 +14,7 @@ import {
 } from "@/components/icons"
 
 import { ProfileCard } from "@/components/account/ProfileMenu"
-import { Logo } from "@/components/landing/Logo"
+import { Logo, LogoMark } from "@/components/landing/Logo"
 import { SPRING } from "@/components/landing/motion-tokens"
 import { useCountUp } from "@/components/landing/useCountUp"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -184,15 +184,16 @@ export function SidebarPanel({ mode, collapsed = false, user, stats, weakCount, 
       <div data-collapsed={collapsed || undefined} className="group/rail flex h-full min-h-0 flex-col gap-3 shorter:gap-2">
         <div className="flex h-12 shrink-0 items-center shorter:h-10">
           <Link to="/" aria-label="CramRumble home" className="flex h-full shrink-0 items-center rounded-lg" data-no-vfx>
-            {/* Full wordmark when open; shrinks to fit the 48px rail when collapsed. */}
-            <Logo
-              alt=""
-              sizes="76px"
-              className={cn(
-                "origin-left transition-[height,rotate] duration-300 ease-(--ease-out-strong) hover:-rotate-3",
-                collapsed ? "h-[1.85rem]" : "h-[2.9rem] shorter:h-10",
-              )}
-            />
+            {/* Full wordmark when open; the bolt "u" alone fits the 48px collapsed rail. */}
+            {collapsed ? (
+              <LogoMark alt="" className="size-10 transition-transform duration-300 ease-(--ease-out-strong) hover:-rotate-6" />
+            ) : (
+              <Logo
+                alt=""
+                sizes="196px"
+                className="h-7 origin-left transition-transform duration-300 ease-(--ease-out-strong) hover:-rotate-2 shorter:h-6"
+              />
+            )}
           </Link>
         </div>
 

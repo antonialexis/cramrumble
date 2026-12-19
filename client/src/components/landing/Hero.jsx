@@ -12,7 +12,6 @@ import { ArrowRightIcon, FileTextIcon, SwordsIcon, UsersIcon } from "@/component
 import { Button } from "@/components/ui/button"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import { Label } from "@/components/ui/label"
-import { toast } from "@/components/ui/toast"
 import { useAuth } from "@/lib/auth"
 import { navigate } from "@/lib/router"
 import { isValidRoomCode } from "@/lib/scoring"
@@ -201,11 +200,7 @@ function JoinRoom() {
       return
     }
     setError(null)
-    toast.add({
-      title: `Room ${code} found? Almost.`,
-      description: "The lobby screen is next on the build list.",
-      type: "info",
-    })
+    navigate(`/join/${code}`)
   }
 
   return (

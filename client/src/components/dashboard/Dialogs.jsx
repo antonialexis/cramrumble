@@ -30,6 +30,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { createNote, generateQuiz } from "@/lib/api"
+import { useAuth } from "@/lib/auth"
+import { createRoom, joinRoom, roomError } from "@/lib/room"
+import { navigate } from "@/lib/router"
+import { MODE_TONE } from "@/components/room/constants"
 import { isValidRoomCode } from "@/lib/scoring"
 import { cn } from "@/lib/utils"
 
@@ -316,7 +320,12 @@ export function CreateQuizDialog({ open, onOpenChange, start, token, notes, onNo
         difficulty: difficulty[0],
       })
       onQuizCreated(quiz)
-      toast.add({ title: "Quiz ready", description: `"${quiz.title}" has ${quiz.questions.length} questions.`, type: "success" })
+      toast.add({
+        title: "Quiz ready",
+        description: `"${quiz.title}" has ${quiz.questions.length} questions.`,
+        type: "success",
+        actionProps: { children: "Review questions", onClick: () => navigate(`/quizzes/${quiz._id}/edit`) },
+      })
       onOpenChange(false)
     } catch (err) {
       setError(errorCopy(err))
@@ -527,7 +536,7 @@ const TIME_LIMITS = [
   ["10", "10s"],
   ["20", "20s"],
   ["30", "30s"],
-  ["off", "No timer"],
+  ["60", "60s"],
 ]
 
 /** Host settings that map onto `create-room` (SPEC §5.2): quizId, mode, timeLimitSec. */
@@ -585,17 +594,25 @@ export function HostDialog({ open, onOpenChange, start, quizzes, onNeedQuiz }) {
   const [quizId, setQuizId] = useState(start?.quizId ?? quizzes[0]?._id ?? null)
   const [mode, setMode] = useState(start?.mode ?? "party")
   const [limit, setLimit] = useState(["20"])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const { user, token } = useAuth()
 
   const quiz = quizzes.find((q) => q._id === quizId)
 
-  const create = () => {
-    const timeLimitSec = limit[0] === "off" ? null : Number(limit[0])
-    onOpenChange(false)
-    toast.add({
-      title: `${MODES[mode].label} room ready to go`,
-      description: `"${quiz.title}" · ${timeLimitSec ? `${timeLimitSec}s per question` : "no timer"}. The live lobby is the next screen we build.`,
-      type: "info",
-    })
+  // SPEC §5.2 create-room; the lobby takes over from there.
+  const create = async () => {
+    const timeLimitSec = mode === "cram" ? null : Number(limit[0])
+    setBusy(true)
+    setError(null)
+    try {
+      const code = await createRoom({ token, quizId, mode, timeLimitSec, displayName: user?.username })
+      onOpenChange(false)
+      navigate(`/room/${code}`)
+    } catch (err) {
+      setError(roomError(err))
+      setBusy(false)
+    }
   }
 
   return (
@@ -637,15 +654,15 @@ export function HostDialog({ open, onOpenChange, start, quizzes, onNeedQuiz }) {
                       onClick={() => setMode(value)}
                       className={cn(
                         "relative flex items-center gap-3 rounded-xl border-2 border-border p-3 text-left outline-none transition-[translate,box-shadow,background-color] duration-200 ease-(--ease-out-strong) focus-visible:ring-2 focus-visible:ring-ring sm:flex-col sm:items-start sm:gap-2",
-                        on ? cn(m.tone, "shadow-shadow") : "bg-secondary-background hover:-translate-y-0.5",
+                        on ? cn(MODE_TONE[value], "text-ink shadow-shadow") : "bg-secondary-background hover:-translate-y-0.5",
                       )}
                     >
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg border-2 border-border bg-surface">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-lg border-2 border-border bg-surface text-foreground">
                         <m.icon className="size-[18px]" />
                       </span>
                       <span className="min-w-0">
                         <span className="block font-semibold">{m.label}</span>
-                        <span className="block text-xs leading-snug font-semibold text-foreground/70">{m.blurb}</span>
+                        <span className={cn("block text-xs leading-snug font-semibold", on ? "text-ink/75" : "text-foreground/70")}>{m.blurb}</span>
                       </span>
                       {on && (
                         <motion.span
@@ -664,8 +681,12 @@ export function HostDialog({ open, onOpenChange, start, quizzes, onNeedQuiz }) {
             </fieldset>
 
             <div className="flex flex-col gap-2">
-              <Label className="font-bold">Time per question</Label>
+              <div className="flex items-baseline justify-between gap-2">
+                <Label className="font-bold">Time per question</Label>
+                {mode === "cram" && <span className="text-xs font-bold text-foreground/60">Cram has no timer</span>}
+              </div>
               <ToggleGroup
+                disabled={mode === "cram"}
                 value={limit}
                 onValueChange={(v) => v.length && setLimit(v)}
                 spacing={1}
@@ -680,8 +701,9 @@ export function HostDialog({ open, onOpenChange, start, quizzes, onNeedQuiz }) {
               </ToggleGroup>
             </div>
 
-            <Button size="lg" className="h-12 bg-ink text-base font-semibold text-main" disabled={!quiz} onClick={create}>
-              <RadioTowerIcon className="size-5!" /> Create room
+            <FormError error={error} />
+            <Button size="lg" className="h-12 bg-ink text-base font-semibold text-main" disabled={!quiz || busy} onClick={create}>
+              <RadioTowerIcon className="size-5!" /> {busy ? "Opening the room…" : "Create room"}
             </Button>
           </div>
         )}
@@ -694,15 +716,24 @@ export function HostDialog({ open, onOpenChange, start, quizzes, onNeedQuiz }) {
 export function JoinDialog({ open, onOpenChange }) {
   const [code, setCode] = useState("")
   const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const { user, token } = useAuth()
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     if (!isValidRoomCode(code)) {
       setError("Room codes are 6 characters, like QZ7K4M.")
       return
     }
-    onOpenChange(false)
-    toast.add({ title: `Joining ${code}`, description: "The live lobby is the next screen we build.", type: "info" })
+    setBusy(true)
+    try {
+      await joinRoom({ token, roomCode: code, displayName: user?.username })
+      onOpenChange(false)
+      navigate(`/room/${code}`)
+    } catch (err) {
+      setError(roomError(err))
+      setBusy(false)
+    }
   }
 
   return (
@@ -737,8 +768,8 @@ export function JoinDialog({ open, onOpenChange }) {
             </InputOTPGroup>
           </InputOTP>
           <FormError error={error} />
-          <Button type="submit" size="lg" className="h-12 text-base font-bold" disabled={code.length < 6}>
-            <TicketIcon className="size-5!" /> Join room
+          <Button type="submit" size="lg" className="h-12 text-base font-bold" disabled={code.length < 6 || busy}>
+            <TicketIcon className="size-5!" /> {busy ? "Joining…" : "Join room"}
           </Button>
         </form>
       </DialogContent>

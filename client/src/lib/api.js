@@ -114,6 +114,17 @@ export const generateQuiz = (token, { noteId, title, questionCount = 10, difficu
     body: { noteId, ...(title ? { title } : {}), questionCount, difficulty },
   })
 
+/** GET /api/quizzes/:id → 200 { quiz } (full document, with correctIndex/explanation for the owner). 403, 404. */
+export const fetchQuiz = (token, id) => apiRequest("GET", `/quizzes/${encodeURIComponent(id)}`, { token })
+
+/** POST /api/quizzes → 201 { quiz } (manual create) */
+export const createQuiz = (token, { title, description, noteId, difficulty, questions }) =>
+  apiRequest("POST", "/quizzes", { token, body: { title, description, noteId, difficulty, questions } })
+
+/** PUT /api/quizzes/:id → 200 { quiz }. `questions`, if sent, replaces the whole array. 400 VALIDATION_ERROR, 403, 404. */
+export const updateQuiz = (token, id, changes) =>
+  apiRequest("PUT", `/quizzes/${encodeURIComponent(id)}`, { token, body: changes })
+
 /** DELETE /api/quizzes/:id → 200 { deletedId } */
 export const deleteQuiz = (token, id) => apiRequest("DELETE", `/quizzes/${encodeURIComponent(id)}`, { token })
 
