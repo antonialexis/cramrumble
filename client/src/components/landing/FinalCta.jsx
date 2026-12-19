@@ -62,8 +62,7 @@ export function FinalCta() {
               size="lg"
               variant="neutral"
               className="h-auto min-h-14 w-full px-5 py-3 text-base font-bold whitespace-normal sm:w-auto sm:px-8"
-              render={<a href="#top" />}
-              nativeButton={false}
+              onClick={() => navigate("/join")}
             >
               I have a room code
             </Button>

@@ -34,7 +34,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Kbd } from "@/components/ui/kbd"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "@/components/ui/toast"
-import { comingSoon } from "@/lib/notify"
+import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
 import { DIFFICULTY, shortDate, toneFor } from "./format"
@@ -132,6 +132,9 @@ function QuizCard({ quiz, fresh, onHost, onDelete, notesById }) {
             <Button className="min-w-0 flex-1 font-semibold" onClick={() => onHost(quiz)}>
               <RadioTowerIcon /> Host
             </Button>
+            <Button variant="neutral" size="icon" aria-label={`Edit questions in ${quiz.title}`} data-vfx="mini" onClick={() => navigate(`/quizzes/${quiz._id}/edit`)}>
+              <PencilLineIcon />
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={<Button variant="neutral" size="icon" aria-label={`More for ${quiz.title}`} data-vfx="mini" />}
@@ -139,9 +142,7 @@ function QuizCard({ quiz, fresh, onHost, onDelete, notesById }) {
                 <MoreHorizontalIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-44">
-                <DropdownMenuItem
-                  onClick={() => comingSoon("Question editor", "Editing questions is the next screen we build.")}
-                >
+                <DropdownMenuItem onClick={() => navigate(`/quizzes/${quiz._id}/edit`)}>
                   <PencilLineIcon /> Edit questions
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -216,9 +217,14 @@ export function QuizLibrary({ quizzes, notes, freshId, onHost, onCreate, onRemov
             {quizzes.length}
           </span>
         </h2>
-        <Button variant="neutral" size="sm" className="font-bold" onClick={onCreate}>
-          <PlusIcon /> New quiz
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="neutral" size="sm" className="font-bold" onClick={() => navigate("/quizzes/new")}>
+            <PencilLineIcon /> Write one
+          </Button>
+          <Button variant="neutral" size="sm" className="font-bold" onClick={onCreate}>
+            <PlusIcon /> From notes
+          </Button>
+        </div>
       </div>
 
       {quizzes.length > 0 && (

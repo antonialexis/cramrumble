@@ -78,10 +78,10 @@ export function Navbar() {
           <a href="#top" className="rounded-base" aria-label="CramRumble home">
             <Logo
               priority
-              sizes="88px"
+              sizes="(min-width: 640px) 196px, 168px"
               alt=""
               className={cn(
-                "h-11 origin-left transition-transform sm:h-12 duration-[400ms] ease-(--ease-out-strong) motion-reduce:transition-none",
+                "h-6 origin-left transition-transform sm:h-7 duration-[400ms] ease-(--ease-out-strong) motion-reduce:transition-none",
                 scrolled ? "scale-100" : "scale-110",
               )}
             />
@@ -161,7 +161,7 @@ export function Navbar() {
               >
                 <SheetHeader>
                   <SheetTitle>
-                    <Logo className="h-14" sizes="92px" />
+                    <Logo className="h-7" sizes="196px" />
                   </SheetTitle>
                   <SheetDescription>
                     Turn notes into a live quiz battle.

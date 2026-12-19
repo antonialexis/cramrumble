@@ -124,7 +124,7 @@ export function PageCurtain({ state, onCovered, onRevealed }) {
                 animate={state === "cover" ? { rotate: [0, -8, 6, 0], scale: [0.6, 1.08, 1] } : { scale: 1 }}
                 transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
               >
-                <Logo priority className="h-auto w-[min(70vw,20rem)]" sizes="(min-width: 640px) 320px, 70vw" />
+                <Logo priority tone="dark" fit="width" className="w-[min(78vw,26rem)]" sizes="(min-width: 640px) 416px, 78vw" />
               </motion.div>
             </div>
           )}

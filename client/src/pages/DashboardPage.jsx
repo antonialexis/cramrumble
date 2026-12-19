@@ -16,7 +16,7 @@ import { NotesPanel, ResultsPanel, WeakTopicsPanel } from "@/components/dashboar
 import { QuizLibrary } from "@/components/dashboard/QuizLibrary"
 import { RailToggle, SidebarPanel } from "@/components/dashboard/Sidebar"
 import { errorCopy, useDashboardData } from "@/components/dashboard/useDashboardData"
-import { Logo } from "@/components/landing/Logo"
+import { Logo, LogoMark } from "@/components/landing/Logo"
 import { EASE_OUT, SPRING } from "@/components/landing/motion-tokens"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
@@ -83,8 +83,9 @@ function TopBar({ user, onMenu, onAction, updates, onSeen, account }) {
       <Button variant="neutral" size="icon" className="shrink-0 rail:hidden" aria-label="Open menu" data-vfx="mini" onClick={onMenu}>
         <MenuIcon />
       </Button>
-      <Link to="/" aria-label="CramRumble home" className="hidden shrink-0 rounded-base min-[520px]:block rail:hidden" data-no-vfx>
-        <Logo alt="" className="h-10" sizes="66px" />
+      <Link to="/" aria-label="CramRumble home" className="hidden shrink-0 rounded-base min-[400px]:block rail:hidden" data-no-vfx>
+        <LogoMark alt="" className="md:hidden" />
+        <Logo alt="" className="hidden h-6 md:inline-flex" sizes="168px" />
       </Link>
       <div className="min-w-0 flex-1 px-1">
         <p className="truncate text-xs font-bold text-foreground/60">

@@ -198,7 +198,7 @@ export function AuthPage({ mode }) {
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-1 sm:px-1"
       >
         <Link to="/" className="rounded-base" aria-label="CramRumble home">
-          <Logo priority alt="" className="h-11 sm:h-14" sizes="(min-width: 640px) 92px, 72px" />
+          <Logo priority alt="" className="h-6 sm:h-8" sizes="(min-width: 640px) 224px, 168px" />
         </Link>
         <Button variant="neutral" size="sm" render={<Link to="/" />} nativeButton={false}>
           <ArrowLeftIcon />
