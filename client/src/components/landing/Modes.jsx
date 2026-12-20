@@ -85,7 +85,7 @@ export function Modes() {
               <TabsTrigger
                 key={m.value}
                 value={m.value}
-                className="h-12 border-2 border-border bg-secondary-background px-5 text-base shadow-shadow transition-[transform,box-shadow,background-color] duration-200 ease-(--ease-out-strong) hover:-translate-y-0.5 data-active:translate-x-boxShadowX data-active:translate-y-boxShadowY data-active:bg-main data-active:shadow-none"
+                className="h-12 border-2 border-border bg-secondary-background px-5 text-base shadow-shadow transition-[transform,box-shadow,background-color] duration-200 ease-(--ease-out-strong) hover:-translate-y-0.5 data-active:translate-x-boxShadowX data-active:translate-y-boxShadowY data-active:bg-main data-active:text-ink data-active:shadow-none"
               >
                 <m.icon className="size-5!" />
                 {m.label}
@@ -105,7 +105,7 @@ export function Modes() {
                     className="grid gap-6 rounded-[16px] border-2 border-border bg-secondary-background p-5 shadow-brutal-xl sm:p-8 lg:grid-cols-[1fr_1.15fr] lg:gap-10"
                   >
                     <div className="flex flex-col">
-                      <span className={cn("grid size-14 place-items-center rounded-[12px] border-2 border-border shadow-shadow", m.color)}>
+                      <span className={cn("grid size-14 place-items-center rounded-[12px] border-2 border-border shadow-shadow", m.color, m.value === "team" ? "text-white" : "text-ink")}>
                         <m.icon className="size-7" />
                       </span>
                       <h3 className="mt-5 text-3xl font-extrabold sm:text-4xl">{m.title}</h3>
@@ -138,7 +138,7 @@ export function Modes() {
 function CramDemo() {
   const [open, setOpen] = useState(false)
   return (
-    <div className="flex h-full flex-col gap-4 rounded-[12px] border-2 border-border bg-lime p-5">
+    <div className="flex h-full flex-col gap-4 rounded-[12px] border-2 border-border bg-lime p-5 text-ink">
       <span className="text-xs font-bold tracking-wide uppercase">Reveal · Thermodynamics</span>
       <p className="text-xl font-bold">In an isolated system, what happens to total entropy over time?</p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -147,7 +147,7 @@ function CramDemo() {
             key={o}
             className={cn(
               "rounded-base border-2 border-border px-3 py-2.5 font-semibold",
-              i === 1 ? "bg-grass shadow-shadow" : "bg-secondary-background text-foreground/70",
+              i === 1 ? "bg-grass text-ink shadow-shadow" : "bg-secondary-background text-foreground/80",
             )}
           >
             {o}
@@ -162,7 +162,7 @@ function CramDemo() {
           <ChevronDownIcon className={cn("transition-transform duration-200", open && "rotate-180")} />
         </CollapsibleTrigger>
         <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0">
-          <p className="mt-3 rounded-base border-2 border-border bg-surface p-4 font-medium">
+          <p className="mt-3 rounded-base border-2 border-border bg-surface p-4 font-medium text-foreground">
             The second law of thermodynamics: entropy of an isolated system never decreases. It
             rises during irreversible processes and stays constant only for idealised reversible
             ones.
@@ -186,11 +186,11 @@ function PartyCalculator() {
   const shown = useCountUp(points, 0.5)
 
   return (
-    <div className="flex h-full flex-col gap-5 rounded-[12px] border-2 border-border bg-main p-5">
+    <div className="flex h-full flex-col gap-5 rounded-[12px] border-2 border-border bg-main p-5 text-ink">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="font-extrabold">Score calculator</p>
-          <p className="text-sm font-medium">The real Party Mode formula. Drag things around.</p>
+          <p className="text-sm font-medium text-ink/80">The real Party Mode formula. Drag things around.</p>
         </div>
         <div className="self-start rounded-[10px] border-2 border-border bg-ink px-4 py-2 text-main shadow-shadow sm:text-right">
           <span className="block text-4xl leading-none font-extrabold tabular" aria-live="polite">
@@ -200,7 +200,7 @@ function PartyCalculator() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-[10px] border-2 border-border bg-secondary-background p-4">
+      <div className="flex flex-col gap-2 rounded-[10px] border-2 border-border bg-secondary-background p-4 text-foreground">
         <div className="flex items-center justify-between">
           <Label className="flex items-center gap-1.5 font-bold">
             <TimerIcon className="size-4 shrink-0" /> Time left
@@ -223,7 +223,7 @@ function PartyCalculator() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-3 gap-2 text-center text-sm">
+      <dl className="grid grid-cols-3 gap-2 text-center text-sm text-foreground">
         <div className="rounded-base border-2 border-border bg-surface p-2">
           <dt className="text-xs font-semibold min-[400px]:text-sm">Speed</dt>
           <dd className="text-lg font-extrabold tabular">{base}</dd>
@@ -232,7 +232,7 @@ function PartyCalculator() {
           <dt className="text-xs font-semibold min-[400px]:text-sm">Streak</dt>
           <dd className="text-lg font-extrabold tabular">+{bonus}</dd>
         </div>
-        <div className={cn("rounded-base border-2 border-border p-2 transition-colors duration-200", double ? "bg-periwinkle" : "bg-surface")}>
+        <div className={cn("rounded-base border-2 border-border p-2 transition-colors duration-200", double ? "bg-periwinkle text-ink" : "bg-surface text-foreground")}>
           <dt className="text-xs font-semibold min-[400px]:text-sm">Multiplier</dt>
           <dd className="text-lg font-extrabold tabular">×{double ? 2 : 1}</dd>
         </div>
@@ -283,8 +283,8 @@ function TeamRelay() {
 
       <div className="grid grid-cols-2 gap-3">
         {[
-          { team: "Red", members: RED, color: "bg-tomato", bg: "f9b4b4" },
-          { team: "Blue", members: BLUE, color: "bg-sky", bg: "b9e3ee" },
+          { team: "Red", members: RED, color: "bg-tomato text-white", bg: "f9b4b4" },
+          { team: "Blue", members: BLUE, color: "bg-sky text-ink", bg: "b9e3ee" },
         ].map(({ team, members, color, bg }) => {
           const active = members[turn % members.length]
           return (
@@ -298,7 +298,7 @@ function TeamRelay() {
                       key={name}
                       className={cn(
                         "flex items-center gap-2 rounded-base border-2 border-border px-2 py-1 transition-[background-color,transform] duration-300 ease-(--ease-out-strong)",
-                        isActive ? "translate-x-1 bg-main" : "bg-surface",
+                        isActive ? "translate-x-1 bg-main text-ink" : "bg-surface text-foreground",
                       )}
                     >
                       <img src={avatarSrc(name)}

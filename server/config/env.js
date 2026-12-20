@@ -22,6 +22,16 @@ function loadEnv(source = process.env) {
   const geminiApiKey = (source.GEMINI_API_KEY || '').trim();
   const geminiModel = (source.GEMINI_MODEL || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
 
+  const smtpHost = (source.SMTP_HOST || '').trim();
+  const smtpPort = Number(source.SMTP_PORT || '587') || 587;
+  const smtpUser = (source.SMTP_USER || '').trim();
+  const smtpPass = (source.SMTP_PASS || '').trim();
+  const smtpFrom = (source.SMTP_FROM || 'no-reply@cramrumble.app').trim();
+  const requireEmailVerification =
+    source.REQUIRE_EMAIL_VERIFICATION !== undefined && source.REQUIRE_EMAIL_VERIFICATION !== ''
+      ? String(source.REQUIRE_EMAIL_VERIFICATION).toLowerCase() === 'true'
+      : Boolean(smtpHost);
+
   const missing = [];
   if (!mongodbUri) missing.push('MONGODB_URI');
   if (!jwtSecret) missing.push('JWT_SECRET');
@@ -44,6 +54,12 @@ function loadEnv(source = process.env) {
     JWT_EXPIRES_IN: jwtExpiresIn,
     GEMINI_API_KEY: geminiApiKey,
     GEMINI_MODEL: geminiModel,
+    SMTP_HOST: smtpHost,
+    SMTP_PORT: smtpPort,
+    SMTP_USER: smtpUser,
+    SMTP_PASS: smtpPass,
+    SMTP_FROM: smtpFrom,
+    REQUIRE_EMAIL_VERIFICATION: requireEmailVerification,
   });
 }
 

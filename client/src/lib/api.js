@@ -125,6 +125,10 @@ export const createQuiz = (token, { title, description, noteId, difficulty, ques
 export const updateQuiz = (token, id, changes) =>
   apiRequest("PUT", `/quizzes/${encodeURIComponent(id)}`, { token, body: changes })
 
+/** POST /api/quizzes/:id/append-questions → 200 { quiz, addedCount } */
+export const appendQuizQuestions = (token, id, { count = 5 } = {}) =>
+  apiRequest("POST", `/quizzes/${encodeURIComponent(id)}/append-questions`, { token, body: { count } })
+
 /** DELETE /api/quizzes/:id → 200 { deletedId } */
 export const deleteQuiz = (token, id) => apiRequest("DELETE", `/quizzes/${encodeURIComponent(id)}`, { token })
 

@@ -1,11 +1,17 @@
+import { useState } from "react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { formatNumber, ordinal } from "@/components/dashboard/format"
-import { ArrowRightIcon, CrownIcon, LayoutDashboardIcon, LogOutIcon, TargetIcon, TrophyIcon } from "@/components/icons"
+import { ArrowRightIcon, CrownIcon, LayoutDashboardIcon, LogOutIcon, PlusIcon, RefreshCwIcon, TargetIcon, TrophyIcon } from "@/components/icons"
 import { EASE_OUT, SPRING, SPRING_PLAYFUL } from "@/components/landing/motion-tokens"
 import { Avatar } from "@/components/room/Players"
 import { TEAMS } from "@/components/room/constants"
 import { Button } from "@/components/ui/button"
+import { toast } from "@/components/ui/toast"
+import { appendQuizQuestions } from "@/lib/api"
+import { useAuth } from "@/lib/auth"
+import { createRoom, leaveRoom, roomError } from "@/lib/room"
+import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
 import { byScore, ranks } from "./constants"
@@ -83,7 +89,7 @@ function TeamVerdict({ final, room }) {
   )
 }
 
-function MyCard({ me, mode }) {
+function MyCard({ me, mode, solo }) {
   const reduce = useReducedMotion()
   if (!me) return null
   const accuracy = typeof me.accuracy === "number" ? me.accuracy : null
@@ -93,11 +99,11 @@ function MyCard({ me, mode }) {
       aria-label="Your game"
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.9 }}
+      transition={{ duration: 0.5, ease: EASE_OUT, delay: solo ? 0.15 : 0.9 }}
       className="flex flex-col gap-4 rounded-2xl border-2 border-border bg-surface p-5 shadow-shadow"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-xl font-semibold">You finished {ordinal(me.rank)}</h3>
+        <h3 className="text-xl font-semibold">{solo ? "Your summary" : `You finished ${ordinal(me.rank)}`}</h3>
         <Count value={me.score} className="font-display text-2xl font-bold" />
       </div>
       <dl className="grid grid-cols-2 gap-2">
@@ -133,21 +139,51 @@ function MyCard({ me, mode }) {
 
 export function Results({ room, final, meId, user, onLeave }) {
   const reduce = useReducedMotion()
+  const { token } = useAuth()
+  const [adding, setAdding] = useState(false)
   const rows = rowsFor(room, final)
   const me = rows.find((r) => r.playerId === meId)
   const mode = final?.mode ?? room.settings.mode
   const team = mode === "team_battle"
+  const solo = !team && rows.length === 1
+  const canAddMore = solo && mode === "cram" && !!user && !!token && !!room.quizId && room.totalQuestions < 30
   const tiedTop = rows.filter((r) => r.rank === 1).length > 1
-  const headline = team
-    ? (() => {
-        const w = final?.winnerTeamId
-        return w ? `${TEAMS[w].name} wins` : "Dead heat"
-      })()
-    : tiedTop
-      ? "A tie at the top"
-      : rows[0]?.playerId === meId
-        ? "You won"
-        : `${rows[0]?.displayName ?? "Someone"} wins`
+  const headline = solo
+    ? "Good job!"
+    : team
+      ? (() => {
+          const w = final?.winnerTeamId
+          return w ? `${TEAMS[w].name} wins` : "Dead heat"
+        })()
+      : tiedTop
+        ? "A tie at the top"
+        : rows[0]?.playerId === meId
+          ? "You won"
+          : `${rows[0]?.displayName ?? "Someone"} wins`
+
+  const addMoreAndPlay = async () => {
+    setAdding(true)
+    try {
+      const { addedCount } = await appendQuizQuestions(token, room.quizId, { count: 5 })
+      toast.add({
+        title: `Added ${addedCount} new question${addedCount === 1 ? "" : "s"}`,
+        description: "Opening a fresh solo Cram room with your updated quiz.",
+        type: "success",
+      })
+      await leaveRoom()
+      const code = await createRoom({
+        token,
+        quizId: room.quizId,
+        mode: "cram",
+        timeLimitSec: null,
+        displayName: user?.username,
+      })
+      navigate(`/room/${code}`)
+    } catch (err) {
+      toast.add({ title: "Couldn't add more questions", description: roomError(err), type: "error" })
+      setAdding(false)
+    }
+  }
 
   return (
     <main id="main" className="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-6">
@@ -163,50 +199,64 @@ export function Results({ room, final, meId, user, onLeave }) {
         </p>
       </motion.div>
 
-      {team ? <TeamVerdict final={final} room={room} /> : <Podium rows={rows} meId={meId} user={user} />}
+      {!solo && (team ? <TeamVerdict final={final} room={room} /> : <Podium rows={rows} meId={meId} user={user} />)}
 
-      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <MyCard me={me} mode={mode} />
-        <motion.section
-          aria-labelledby="final-title"
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: EASE_OUT, delay: 1 }}
-          className="rounded-2xl border-2 border-border bg-surface shadow-shadow"
-        >
-          <h3 id="final-title" className="border-b-2 border-border px-4 py-3 text-lg font-semibold">
-            Everyone
-          </h3>
-          <ol className="flex flex-col gap-1 p-2">
-            {rows.map((p) => (
-              <li
-                key={p.playerId}
-                className={cn("flex min-w-0 items-center gap-2.5 rounded-xl border-2 px-2 py-1.5", p.playerId === meId ? "border-border bg-main/25" : "border-transparent")}
-              >
-                <span className="w-6 shrink-0 text-center font-display text-sm font-bold tabular">{p.rank}</span>
-                <span className="relative shrink-0">
-                  <Avatar player={p} me={p.playerId === meId} user={user} className="size-8" />
-                  {p.teamId && <span className={cn("absolute -right-1 -bottom-1 size-3 rounded-full border-2 border-border", TEAMS[p.teamId].tone)} />}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.displayName}</span>
-                {typeof p.accuracy === "number" && <span className="hidden shrink-0 text-xs font-bold text-foreground/55 tabular min-[420px]:inline">{p.accuracy}%</span>}
-                <span className="w-16 shrink-0 text-right text-sm font-bold tabular">{formatNumber(p.score)}</span>
-              </li>
-            ))}
-          </ol>
-        </motion.section>
-      </div>
+      {solo ? (
+        <div className="mx-auto w-full max-w-md">
+          <MyCard me={me} mode={mode} solo />
+        </div>
+      ) : (
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <MyCard me={me} mode={mode} solo={false} />
+          <motion.section
+            aria-labelledby="final-title"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE_OUT, delay: 1 }}
+            className="rounded-2xl border-2 border-border bg-surface shadow-shadow"
+          >
+            <h3 id="final-title" className="border-b-2 border-border px-4 py-3 text-lg font-semibold">
+              Everyone
+            </h3>
+            <ol className="flex flex-col gap-1 p-2">
+              {rows.map((p) => (
+                <li
+                  key={p.playerId}
+                  className={cn("flex min-w-0 items-center gap-2.5 rounded-xl border-2 px-2 py-1.5", p.playerId === meId ? "border-border bg-main/25" : "border-transparent")}
+                >
+                  <span className="w-6 shrink-0 text-center font-display text-sm font-bold tabular">{p.rank}</span>
+                  <span className="relative shrink-0">
+                    <Avatar player={p} me={p.playerId === meId} user={user} className="size-8" />
+                    {p.teamId && <span className={cn("absolute -right-1 -bottom-1 size-3 rounded-full border-2 border-border", TEAMS[p.teamId].tone)} />}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.displayName}</span>
+                  {typeof p.accuracy === "number" && <span className="hidden shrink-0 text-xs font-bold text-foreground/55 tabular min-[420px]:inline">{p.accuracy}%</span>}
+                  <span className="w-16 shrink-0 text-right text-sm font-bold tabular">{formatNumber(p.score)}</span>
+                </li>
+              ))}
+            </ol>
+          </motion.section>
+        </div>
+      )}
 
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, delay: 1.2 }}
+        transition={{ duration: 0.4, delay: solo ? 0.3 : 1.2 }}
         className="flex flex-col-reverse items-stretch justify-center gap-3 pb-6 sm:flex-row sm:items-center"
       >
         {user ? (
-          <Button size="lg" className="h-12 bg-ink px-6 text-base font-semibold text-main" onClick={() => onLeave("/dashboard")}>
-            <LayoutDashboardIcon className="size-5!" /> Back to dashboard
-          </Button>
+          <>
+            <Button size="lg" variant={canAddMore ? "neutral" : "default"} className={cn("h-12 px-6 text-base font-semibold", !canAddMore && "bg-ink text-main")} onClick={() => onLeave("/dashboard")}>
+              <LayoutDashboardIcon className="size-5!" /> Back to dashboard
+            </Button>
+            {canAddMore && (
+              <Button size="lg" className="h-12 bg-ink px-6 text-base font-semibold text-main" disabled={adding} onClick={addMoreAndPlay}>
+                {adding ? <RefreshCwIcon className="size-5! animate-spin" /> : <PlusIcon className="size-5!" />}
+                {adding ? "Generating 5 more…" : "Add 5 more questions"}
+              </Button>
+            )}
+          </>
         ) : (
           <>
             <Button size="lg" variant="neutral" className="h-12 px-6 text-base font-semibold" onClick={() => onLeave("/")}>
