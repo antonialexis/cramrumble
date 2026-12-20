@@ -1,16 +1,16 @@
-# CramRumble QA Suite (`/tests`)
+# CramRumble QA Tests
 
-Owned by **QA Developer (Person 3)** per `/AGENTS.md`. All contracts match `/docs/SPEC.md`.
+QA fixtures, Postman collection, automated API/Socket.io tests, and mobile layout checks for CramRumble (based on `/docs/SPEC.md`).
 
-## Contents
+## Folder Overview
 
-- `fixtures/` — Sample `.txt`, `.pdf`, `.docx`, oversized (`>5,000` words), empty, corrupted `.pdf`/`.docx`, unsupported `.csv`, `.png` (OCR stub), and `badges-scenarios.json`. Regenerate via `npm run generate:fixtures`.
-- `postman/` — `CramRumble.postman_collection.json` and `CramRumble.postman_environment.json` matching every REST endpoint in `/docs/SPEC.md`.
-- `api/` — Automated REST API (`rest-api.test.mjs`) and Badges (`badges.test.mjs`) test suites.
-- `socket/` — Automated Socket.io multiplayer edge-case suite (`multiplayer-edge-cases.test.mjs`): 5 simultaneous tabs, simultaneous answer submissions & anti-leak checks, mid-game disconnect/reconnect within 60s grace, host transfer, unbalanced Team Battle relay enforcement, and end-to-end `GameResult` persistence.
-- `e2e/` — Playwright mobile responsiveness audit across iOS/Android viewports (`mobile-responsive.mjs`), outputting reproducible bug tickets to `reports/mobile-qa-report.md`.
+- `fixtures/`: sample `.txt`, `.pdf`, `.docx`, oversized note (>5,000 words), empty file, corrupted `.pdf`/`.docx`, unsupported `.csv`, `.png` (for the 501 OCR check), and `badges-scenarios.json`. Run `npm run generate:fixtures` if you need to regenerate the files.
+- `postman/`: `CramRumble.postman_collection.json` and `CramRumble.postman_environment.json` for testing all REST routes manually in Postman.
+- `api/`: REST API tests (`rest-api.test.mjs`) and badge logic tests (`badges.test.mjs`).
+- `socket/`: multiplayer edge-case tests (`multiplayer-edge-cases.test.mjs`) covering 5 players joining together, simultaneous answers, answer-key leak checks, mid-game disconnect/reconnect, host transfer, unbalanced teams in Team Battle, and saving match results.
+- `e2e/`: Playwright script (`mobile-responsive.mjs`) that checks mobile layouts on iPhone SE, iPhone 14 Pro, Pixel 7, and iPad Mini sizes and writes results to `reports/mobile-qa-report.md`.
 
-## Quick Start
+## Setup
 
 ```bash
 cd tests
@@ -18,22 +18,30 @@ npm install
 npm run generate:fixtures
 ```
 
-### Run Automated API, Badges & Socket.io Suites
-Runs automatically against an ephemeral in-memory MongoDB + live `/server`:
+## Running the Tests
+
+### API, Badges, and Socket.io tests
+By default this spins up an in-memory MongoDB and starts `/server` automatically:
+
 ```bash
 npm test
 ```
-Or point at an already-running server:
+
+If you already have the backend running locally (or want to test a deployed URL), pass `BASE_URL`:
+
 ```bash
 BASE_URL=http://localhost:5000 npm test
 ```
 
-### Run Mobile Responsiveness Audit (iOS/Android Viewports)
+### Mobile layout check
+Starts the Vite client in mock mode and checks all main pages across mobile/tablet screen sizes:
+
 ```bash
 npm run test:mobile
 ```
-Review the generated report in `tests/reports/mobile-qa-report.md`.
 
-### Postman Collection
-1. Import `tests/postman/CramRumble.postman_collection.json` and `tests/postman/CramRumble.postman_environment.json` into Postman.
-2. Select the **CramRumble Local** environment and run the collection (or individual folders) against `http://localhost:5000/api`.
+Check `tests/reports/mobile-qa-report.md` after it finishes for the summary and any warnings.
+
+### Postman
+1. Import `tests/postman/CramRumble.postman_collection.json` and `tests/postman/CramRumble.postman_environment.json` in Postman.
+2. Pick the **CramRumble Local** environment and run the requests against `http://localhost:5000/api`.
