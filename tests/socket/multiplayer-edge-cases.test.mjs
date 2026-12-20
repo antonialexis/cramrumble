@@ -148,7 +148,8 @@ test('Edge Case 1 & 2: 5 clients (host + 4 guests) join & submit answers simulta
   for (const ack of joinAcks) {
     assert.equal(ack.ok, true, JSON.stringify(ack));
   }
-  assert.equal(joinAcks[joinAcks.length - 1].data.room.players.length, 5);
+  const maxSeenPlayers = Math.max(...joinAcks.map((a) => a.data.room.players.length));
+  assert.equal(maxSeenPlayers, 5);
 
   const allSockets = [hostSocket, ...guestSockets];
   const questionPromises = allSockets.map((s) => waitForEvent(s, 'question-started'));
@@ -423,4 +424,81 @@ test('End-to-End: Completed Cram match persists GameResult & updates /api/result
   assert.ok(weakBody.weakTopics.some((t) => t.topic === 'Cell Mitosis'));
 
   closeSockets([hostSocket]);
+});
+
+test('Edge Case 6: Party Mode power-ups (unowned rejection, 2-streak earn, and activation)', async () => {
+  const hostSocket = await connectSocket(hostUser.token);
+  const guestSocket = await connectSocket();
+  const hostId = crypto.randomUUID();
+  const guestId = crypto.randomUUID();
+
+  const { data: { roomCode } } = await emitAck(hostSocket, 'create-room', {
+    quizId,
+    playerId: hostId,
+    displayName: 'PowerHost',
+    mode: 'party',
+    timeLimitSec: 20,
+  });
+
+  await emitAck(guestSocket, 'join-room', { roomCode, playerId: guestId, displayName: 'PowerGuest' });
+
+  let qHost = waitForEvent(hostSocket, 'question-started');
+  let qGuest = waitForEvent(guestSocket, 'question-started');
+  await emitAck(hostSocket, 'start-game', { roomCode });
+  let q1 = await qHost;
+  await qGuest;
+
+  // Trying to use an unowned power-up must fail with POWERUP_NOT_OWNED
+  const unownedAck = await emitAck(hostSocket, 'use-powerup', {
+    roomCode,
+    powerUp: 'double_points',
+  });
+  assert.equal(unownedAck.ok, false);
+  assert.equal(unownedAck.error.code, 'POWERUP_NOT_OWNED');
+
+  // Round 1: both answer Q1 correctly (index 0) -> streak 1
+  let rev1 = waitForEvent(hostSocket, 'question-revealed');
+  await emitAck(hostSocket, 'submit-answer', { roomCode, questionId: q1.questionId, selectedIndex: 0 });
+  await emitAck(guestSocket, 'submit-answer', { roomCode, questionId: q1.questionId, selectedIndex: 0 });
+  await rev1;
+
+  // Advance to Q2
+  qHost = waitForEvent(hostSocket, 'question-started');
+  qGuest = waitForEvent(guestSocket, 'question-started');
+  await emitAck(hostSocket, 'next-question', { roomCode, action: 'advance' });
+  const q2 = await qHost;
+  await qGuest;
+
+  // Round 2: host answers Q2 correctly (index 1) -> streak 2 earns 1 random power-up
+  const earnedPromise = waitForEvent(hostSocket, 'powerup-earned');
+  const rev2 = waitForEvent(hostSocket, 'question-revealed');
+  await emitAck(hostSocket, 'submit-answer', { roomCode, questionId: q2.questionId, selectedIndex: 1 });
+  await emitAck(guestSocket, 'submit-answer', { roomCode, questionId: q2.questionId, selectedIndex: 1 });
+  await rev2;
+
+  const earned = await earnedPromise;
+  assert.ok(['fifty_fifty', 'double_points', 'scramble_options', 'steal_points'].includes(earned.powerUp));
+  assert.equal(earned.inventory.length, 1);
+
+  // Advance to Q3 and activate the earned power-up
+  qHost = waitForEvent(hostSocket, 'question-started');
+  qGuest = waitForEvent(guestSocket, 'question-started');
+  await emitAck(hostSocket, 'next-question', { roomCode, action: 'advance' });
+  await qHost;
+  await qGuest;
+
+  const activatedPromise = waitForEvent(guestSocket, 'powerup-activated');
+  const needsTarget = earned.powerUp === 'scramble_options' || earned.powerUp === 'steal_points';
+  const useAck = await emitAck(hostSocket, 'use-powerup', {
+    roomCode,
+    powerUp: earned.powerUp,
+    ...(needsTarget ? { targetPlayerId: guestId } : {}),
+  });
+  assert.equal(useAck.ok, true, JSON.stringify(useAck));
+
+  const activated = await activatedPromise;
+  assert.equal(activated.actorPlayerId, hostId);
+  assert.equal(activated.powerUp, earned.powerUp);
+
+  closeSockets([hostSocket, guestSocket]);
 });
