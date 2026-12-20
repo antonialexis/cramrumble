@@ -1,0 +1,114 @@
+{
+  "description": "QA fixtures for client/src/components/dashboard/badges.js (9 badges computed from SPEC §4.5 GET /api/results summaries).",
+  "scenarios": [
+    {
+      "name": "brand_new_user_zero_matches",
+      "total": 0,
+      "recent": [],
+      "expectedEarned": [],
+      "expectedValues": {
+        "first": 0,
+        "champion": 0,
+        "hat-trick": 0,
+        "sharpshooter": 0,
+        "flawless": 0,
+        "all-rounder": 0,
+        "crowd": 0,
+        "high-roller": 0,
+        "regular": 0
+      }
+    },
+    {
+      "name": "boundary_below_thresholds",
+      "total": 1,
+      "recent": [
+        {
+          "_id": "res-1",
+          "mode": "cram",
+          "playerCount": 3,
+          "mySummary": { "score": 3999, "rank": 2, "accuracy": 89.9, "weakTopics": ["Cell Mitosis"] }
+        }
+      ],
+      "expectedEarned": ["first"],
+      "expectedValues": {
+        "first": 1,
+        "champion": 0,
+        "hat-trick": 0,
+        "sharpshooter": 0,
+        "flawless": 0,
+        "all-rounder": 1,
+        "crowd": 0,
+        "high-roller": 0,
+        "regular": 1
+      }
+    },
+    {
+      "name": "exact_thresholds_and_all_nine_badges",
+      "total": 10,
+      "recent": [
+        {
+          "_id": "res-1",
+          "mode": "cram",
+          "playerCount": 1,
+          "mySummary": { "score": 500, "rank": 1, "accuracy": 90.0, "weakTopics": [] }
+        },
+        {
+          "_id": "res-2",
+          "mode": "party",
+          "playerCount": 4,
+          "mySummary": { "score": 4000, "rank": 1, "accuracy": 100.0, "weakTopics": [] }
+        },
+        {
+          "_id": "res-3",
+          "mode": "team_battle",
+          "playerCount": 4,
+          "mySummary": { "score": 2500, "rank": 1, "accuracy": 80.0, "weakTopics": [] }
+        }
+      ],
+      "expectedEarned": [
+        "first",
+        "champion",
+        "hat-trick",
+        "sharpshooter",
+        "flawless",
+        "all-rounder",
+        "crowd",
+        "high-roller",
+        "regular"
+      ],
+      "expectedValues": {
+        "first": 1,
+        "champion": 1,
+        "hat-trick": 3,
+        "sharpshooter": 1,
+        "flawless": 1,
+        "all-rounder": 3,
+        "crowd": 1,
+        "high-roller": 1,
+        "regular": 10
+      }
+    },
+    {
+      "name": "values_capped_at_goal",
+      "total": 25,
+      "recent": [
+        { "_id": "r1", "mode": "party", "playerCount": 6, "mySummary": { "score": 5200, "rank": 1, "accuracy": 100, "weakTopics": [] } },
+        { "_id": "r2", "mode": "party", "playerCount": 6, "mySummary": { "score": 5100, "rank": 1, "accuracy": 100, "weakTopics": [] } },
+        { "_id": "r3", "mode": "party", "playerCount": 6, "mySummary": { "score": 5000, "rank": 1, "accuracy": 100, "weakTopics": [] } },
+        { "_id": "r4", "mode": "party", "playerCount": 6, "mySummary": { "score": 4900, "rank": 1, "accuracy": 100, "weakTopics": [] } }
+      ],
+      "expectedEarned": ["first", "champion", "hat-trick", "sharpshooter", "flawless", "crowd", "high-roller", "regular"],
+      "expectedValues": {
+        "first": 1,
+        "champion": 1,
+        "hat-trick": 3,
+        "sharpshooter": 1,
+        "flawless": 1,
+        "all-rounder": 1,
+        "crowd": 1,
+        "high-roller": 1,
+        "regular": 10
+      }
+    }
+  ]
+}

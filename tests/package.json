@@ -1,0 +1,19 @@
+{
+  "name": "cramrumble-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QA test fixtures, Postman collection, API/Socket.io test suites, and mobile responsive checks for CramRumble",
+  "scripts": {
+    "generate:fixtures": "node fixtures/generate-fixtures.mjs",
+    "test": "node --test api/*.test.mjs socket/*.test.mjs",
+    "test:api": "node --test api/*.test.mjs",
+    "test:socket": "node --test socket/*.test.mjs",
+    "test:mobile": "node e2e/mobile-responsive.mjs"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "playwright": "^1.52.0",
+    "socket.io-client": "^4.8.4"
+  }
+}

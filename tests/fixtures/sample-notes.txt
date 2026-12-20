@@ -1,0 +1,15 @@
+Cell Biology Study Notes: Photosynthesis and Mitosis
+
+Photosynthesis is the biochemical process by which plants, algae, and some bacteria convert light energy into chemical energy stored in glucose. It takes place inside chloroplasts, primarily within the thylakoid membranes and the stroma. Chlorophyll absorbs red and blue wavelengths of light while reflecting green light.
+
+The process consists of two main stages:
+1. Light-dependent reactions occur in the thylakoid membranes. Water molecules are split by photolysis, releasing oxygen gas as a byproduct and generating ATP and NADPH.
+2. The Calvin cycle (light-independent reactions) occurs in the stroma. Carbon dioxide is fixed by the enzyme RuBisCO and reduced using ATP and NADPH to produce G3P and ultimately glucose.
+
+Cell Mitosis is the process of nuclear division in eukaryotic somatic cells that produces two genetically identical daughter cells. Mitosis proceeds through four core phases:
+- Prophase: Chromatin condenses into visible chromosomes, and the mitotic spindle begins to form.
+- Metaphase: Chromosomes align along the metaphase plate at the cell equator.
+- Anaphase: Sister chromatids separate and are pulled toward opposite poles by spindle fibers.
+- Telophase: Nuclear envelopes reform around each chromosome set, followed by cytokinesis dividing the cytoplasm.
+
+Understanding both energy capture via photosynthesis and cellular reproduction via mitosis is essential for introductory biology exams.
