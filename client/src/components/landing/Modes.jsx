@@ -146,8 +146,10 @@ function CramDemo() {
           <div
             key={o}
             className={cn(
-              "rounded-base border-2 border-border px-3 py-2.5 font-semibold",
-              i === 1 ? "bg-grass text-ink shadow-shadow" : "bg-secondary-background text-foreground/80",
+              "rounded-base border-2 border-border px-3 py-2.5 font-semibold transition-colors",
+              i === 1
+                ? "bg-grass text-ink shadow-shadow"
+                : "bg-cream/85 text-ink/70 dark:bg-[#35353d] dark:text-cream/80",
             )}
           >
             {o}
@@ -156,13 +158,13 @@ function CramDemo() {
       </div>
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger
-          render={<Button variant="neutral" className="w-full justify-between bg-surface font-bold text-foreground" />}
+          render={<Button variant="neutral" className="w-full justify-between bg-cream font-bold text-ink hover:bg-white dark:bg-[#35353d] dark:text-cream dark:hover:bg-[#41414b]" />}
         >
           Why is that right?
           <ChevronDownIcon className={cn("transition-transform duration-200", open && "rotate-180")} />
         </CollapsibleTrigger>
         <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0">
-          <p className="mt-3 rounded-base border-2 border-border bg-surface p-4 font-medium text-foreground">
+          <p className="mt-3 rounded-base border-2 border-border bg-cream p-4 font-medium text-ink dark:bg-[#35353d] dark:text-cream">
             The second law of thermodynamics: entropy of an isolated system never decreases. It
             rises during irreversible processes and stays constant only for idealised reversible
             ones.
@@ -193,46 +195,46 @@ function PartyCalculator() {
           <p className="text-sm font-medium text-ink/80">The real Party Mode formula. Drag things around.</p>
         </div>
         <div className="self-start rounded-[10px] border-2 border-border bg-ink px-4 py-2 text-main shadow-shadow sm:text-right">
-          <span className="block text-4xl leading-none font-extrabold tabular" aria-live="polite">
+          <span className="block text-4xl leading-none font-extrabold text-main tabular" aria-live="polite">
             {shown.toLocaleString()}
           </span>
-          <span className="text-xs font-bold text-cream">points this round</span>
+          <span className="mt-1 block text-xs font-bold text-cream">points this round</span>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-[10px] border-2 border-border bg-secondary-background p-4 text-foreground">
+      <div className="flex flex-col gap-2 rounded-[10px] border-2 border-border bg-cream p-4 text-ink dark:bg-[#35353d] dark:text-cream">
         <div className="flex items-center justify-between">
-          <Label className="flex items-center gap-1.5 font-bold">
+          <Label className="flex items-center gap-1.5 font-bold text-ink dark:text-cream">
             <TimerIcon className="size-4 shrink-0" /> Time left
           </Label>
-          <span className="font-extrabold whitespace-nowrap tabular">{seconds[0]}s / {total}s</span>
+          <span className="font-extrabold whitespace-nowrap text-ink tabular dark:text-cream">{seconds[0]}s / {total}s</span>
         </div>
         <Slider value={seconds} onValueChange={(v) => setSeconds(Array.isArray(v) ? v : [v])} min={0} max={total} step={1} aria-label="Seconds left" />
 
         <div className="mt-3 flex items-center justify-between">
-          <Label className="font-bold">Streak, including this answer</Label>
-          <span className="font-extrabold tabular">{streak[0]}</span>
+          <Label className="font-bold text-ink dark:text-cream">Streak, including this answer</Label>
+          <span className="font-extrabold text-ink tabular dark:text-cream">{streak[0]}</span>
         </div>
         <Slider value={streak} onValueChange={(v) => setStreak(Array.isArray(v) ? v : [v])} min={1} max={8} step={1} aria-label="Streak" />
 
         <div className="mt-3 flex items-center justify-between gap-3">
-          <Label htmlFor="double" className="font-bold">
+          <Label htmlFor="double" className="font-bold text-ink dark:text-cream">
             Double Points active
           </Label>
           <Switch id="double" checked={double} onCheckedChange={setDouble} />
         </div>
       </div>
 
-      <dl className="grid grid-cols-3 gap-2 text-center text-sm text-foreground">
-        <div className="rounded-base border-2 border-border bg-surface p-2">
+      <dl className="grid grid-cols-3 gap-2 text-center text-sm">
+        <div className="rounded-base border-2 border-border bg-cream p-2 text-ink dark:bg-[#35353d] dark:text-cream">
           <dt className="text-xs font-semibold min-[400px]:text-sm">Speed</dt>
           <dd className="text-lg font-extrabold tabular">{base}</dd>
         </div>
-        <div className="rounded-base border-2 border-border bg-surface p-2">
+        <div className="rounded-base border-2 border-border bg-cream p-2 text-ink dark:bg-[#35353d] dark:text-cream">
           <dt className="text-xs font-semibold min-[400px]:text-sm">Streak</dt>
           <dd className="text-lg font-extrabold tabular">+{bonus}</dd>
         </div>
-        <div className={cn("rounded-base border-2 border-border p-2 transition-colors duration-200", double ? "bg-periwinkle text-ink" : "bg-surface text-foreground")}>
+        <div className={cn("rounded-base border-2 border-border p-2 transition-colors duration-200", double ? "bg-periwinkle text-ink" : "bg-cream text-ink dark:bg-[#35353d] dark:text-cream")}>
           <dt className="text-xs font-semibold min-[400px]:text-sm">Multiplier</dt>
           <dd className="text-lg font-extrabold tabular">×{double ? 2 : 1}</dd>
         </div>
@@ -298,7 +300,9 @@ function TeamRelay() {
                       key={name}
                       className={cn(
                         "flex min-w-0 items-center gap-2 overflow-hidden rounded-base border-2 border-border px-2.5 py-1.5 transition-[background-color,box-shadow] duration-300 ease-(--ease-out-strong)",
-                        isActive ? "bg-main text-ink shadow-brutal-sm" : "bg-surface text-foreground",
+                        isActive
+                          ? "bg-main text-ink shadow-brutal-sm"
+                          : "bg-cream/85 text-ink/75 dark:bg-[#35353d]/90 dark:text-cream/85",
                       )}
                     >
                       <img src={avatarSrc(name)}
