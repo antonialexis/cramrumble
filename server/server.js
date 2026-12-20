@@ -2,11 +2,15 @@ const http = require('http');
 const env = require('./config/env');
 const app = require('./app');
 const { connectDB, disconnectDB } = require('./config/db');
+const { attachSocketServer } = require('./socket');
 
 async function startServer() {
   await connectDB();
 
   const server = http.createServer(app);
+  const { io, roomManager } = attachSocketServer(server);
+  server.io = io;
+  server.roomManager = roomManager;
 
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -19,6 +23,8 @@ async function startServer() {
 
   const shutdown = async (signal) => {
     console.log(`[server] Received ${signal}, shutting down...`);
+    roomManager.clearAll();
+    io.close();
     server.close(async () => {
       try {
         await disconnectDB();
