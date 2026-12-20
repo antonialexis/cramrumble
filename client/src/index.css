@@ -295,3 +295,21 @@ html[data-motion="reduce"] *::after {
   & :is(.text-foreground, .text-cream, [class*="text-foreground/"]) { color: var(--main-foreground); }
   & :is(.text-muted, [class*="text-muted/"], [class*="text-foreground/"]) { color: rgb(18 18 20 / 0.68); }
 }
+
+/* Restore light text when a dark surface or ink badge sits inside a light accent container. */
+.dark
+  :is(.bg-main, .bg-lime, .bg-sky, .bg-periwinkle)
+  :is(.bg-surface, .bg-secondary-background, .bg-background) {
+  color: var(--foreground);
+  & .text-foreground { color: var(--foreground); }
+  & [class*="text-foreground/"] { color: color-mix(in oklab, var(--foreground) 78%, transparent); }
+  & .text-muted, & [class*="text-muted/"] { color: var(--muted); }
+}
+
+.dark
+  :is(.bg-main, .bg-lime, .bg-sky, .bg-periwinkle)
+  .bg-ink {
+  color: var(--color-cream);
+  & .text-cream { color: var(--color-cream); }
+  & .text-main { color: var(--main); }
+}

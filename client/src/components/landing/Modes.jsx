@@ -156,7 +156,7 @@ function CramDemo() {
       </div>
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger
-          render={<Button variant="neutral" className="w-full justify-between font-bold" />}
+          render={<Button variant="neutral" className="w-full justify-between bg-surface font-bold text-foreground" />}
         >
           Why is that right?
           <ChevronDownIcon className={cn("transition-transform duration-200", open && "rotate-180")} />
@@ -281,14 +281,14 @@ function TeamRelay() {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {[
           { team: "Red", members: RED, color: "bg-tomato text-white", bg: "f9b4b4" },
           { team: "Blue", members: BLUE, color: "bg-sky text-ink", bg: "b9e3ee" },
         ].map(({ team, members, color, bg }) => {
           const active = members[turn % members.length]
           return (
-            <div key={team} className={cn("rounded-[10px] border-2 border-border p-3", color)}>
+            <div key={team} className={cn("min-w-0 overflow-hidden rounded-[10px] border-2 border-border p-3", color)}>
               <p className="text-sm font-extrabold">{team} team</p>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {members.map((name) => {
@@ -297,14 +297,14 @@ function TeamRelay() {
                     <li
                       key={name}
                       className={cn(
-                        "flex items-center gap-2 rounded-base border-2 border-border px-2 py-1 transition-[background-color,transform] duration-300 ease-(--ease-out-strong)",
-                        isActive ? "translate-x-1 bg-main text-ink" : "bg-surface text-foreground",
+                        "flex min-w-0 items-center gap-2 overflow-hidden rounded-base border-2 border-border px-2.5 py-1.5 transition-[background-color,box-shadow] duration-300 ease-(--ease-out-strong)",
+                        isActive ? "bg-main text-ink shadow-brutal-sm" : "bg-surface text-foreground",
                       )}
                     >
                       <img src={avatarSrc(name)}
-                        style={{ backgroundColor: `#${bg}` }} alt="" className="size-7 rounded-full border-2 border-border" />
-                      <span className="text-sm font-bold">{name}</span>
-                      <span className="ml-auto text-xs font-bold">{isActive ? "Answering" : "Watching"}</span>
+                        style={{ backgroundColor: `#${bg}` }} alt="" className="size-7 shrink-0 rounded-full border-2 border-border" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-bold">{name}</span>
+                      <span className="shrink-0 text-xs font-bold whitespace-nowrap">{isActive ? "Answering" : "Watching"}</span>
                     </li>
                   )
                 })}
@@ -314,7 +314,7 @@ function TeamRelay() {
         })}
       </div>
 
-      <Button onClick={next} className="mt-auto font-bold">
+      <Button onClick={next} className="mt-auto bg-main font-bold text-ink">
         <RepeatIcon /> Pass the baton
       </Button>
     </div>
