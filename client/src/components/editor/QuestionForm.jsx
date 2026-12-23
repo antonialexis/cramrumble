@@ -235,7 +235,7 @@ export function QuestionForm({
       aria-labelledby={`${id}-title`}
       className="@container/form flex min-w-0 flex-col rounded-2xl border-2 border-border bg-surface shadow-brutal-lg"
     >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b-2 border-border p-3 sm:px-5">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b-2 border-border px-4 py-3.5 sm:px-6">
         <h2 id={`${id}-title`} className="mr-auto flex items-baseline gap-2 text-xl font-semibold">
           Question {index + 1}
           <span className="text-sm font-bold text-foreground/55 tabular">of {total}</span>
@@ -273,7 +273,7 @@ export function QuestionForm({
             key={`${question.key}-${view}`}
             {...slide}
             transition={{ duration: 0.3, ease: EASE_OUT }}
-            className="flex min-w-0 flex-col gap-6 p-4 sm:p-5"
+            className="flex min-w-0 flex-col gap-6 p-4 sm:p-6"
             onAnimationComplete={() => view === "edit" && promptRef.current && !question.prompt && promptRef.current.focus({ preventScroll: true })}
           >
             {view === "preview" ? (
@@ -364,7 +364,7 @@ export function QuestionForm({
         </AnimatePresence>
       </div>
 
-      <footer className="mt-auto flex items-center gap-2 border-t-2 border-border p-3 sm:px-5">
+      <footer className="mt-auto flex items-center gap-2 border-t-2 border-border px-4 py-3.5 sm:px-6">
         <Button variant="neutral" className="font-bold" disabled={index === 0} onClick={onPrev}>
           <ArrowLeftIcon /> <span className="hidden min-[420px]:inline">Previous</span>
         </Button>

@@ -273,10 +273,10 @@ html[data-motion="reduce"] *::after {
 }
 
 /* Dark mode: the light accents (volt, lime, sky, periwinkle) keep black text, as on
-   neobrutalism.dev. Without this, anything that inherits the light foreground goes
-   pale on yellow. Covers state variants (hover, highlighted, open, checked…) too. */
+   neobrutalism.dev. Using :where() keeps specificity low so nested dark surfaces
+   and explicit text color classes can cleanly override it. */
 .dark
-  :is(
+  :where(
     .bg-main, .bg-lime, .bg-sky, .bg-periwinkle,
     [class*="hover:bg-main "]:hover, [class$="hover:bg-main"]:hover,
     .group:hover > [class*="group-hover:bg-main"],
@@ -292,6 +292,24 @@ html[data-motion="reduce"] *::after {
     [aria-selected="true"][class*="aria-selected:bg-main"]
   ) {
   color: var(--main-foreground);
-  & :is(.text-foreground, .text-cream, [class*="text-foreground/"]) { color: var(--main-foreground); }
-  & :is(.text-muted, [class*="text-muted/"], [class*="text-foreground/"]) { color: rgb(18 18 20 / 0.68); }
+  & :where(.text-foreground, .text-cream, [class*="text-foreground/"]) { color: var(--main-foreground); }
+  & :where(.text-muted, [class*="text-muted/"], [class*="text-foreground/"]) { color: rgb(18 18 20 / 0.68); }
+}
+
+/* Restore light text when a dark surface or ink badge sits inside a light accent container. */
+.dark
+  :where(.bg-main, .bg-lime, .bg-sky, .bg-periwinkle)
+  :is(.bg-surface, .bg-secondary-background, .bg-background) {
+  color: var(--foreground);
+  & :is(.text-foreground, .text-cream) { color: var(--foreground); }
+  & [class*="text-foreground/"] { color: color-mix(in oklab, var(--foreground) 78%, transparent); }
+  & .text-muted, & [class*="text-muted/"] { color: var(--muted); }
+}
+
+.dark
+  :where(.bg-main, .bg-lime, .bg-sky, .bg-periwinkle)
+  .bg-ink {
+  color: var(--color-cream);
+  & .text-cream { color: var(--color-cream); }
+  & .text-main { color: var(--main); }
 }

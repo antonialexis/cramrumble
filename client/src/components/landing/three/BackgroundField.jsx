@@ -15,6 +15,10 @@ export function BackgroundField({ theme = "light" }) {
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
+    // Skip heavy WebGL 3D background on mobile/coarse-pointer devices for battery & performance.
+    if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 767px), (pointer: coarse)")?.matches) {
+      return
+    }
     let disposed = false
     let api = null
     async function boot() {

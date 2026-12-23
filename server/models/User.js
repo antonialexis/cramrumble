@@ -22,6 +22,20 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Password hash is required.'],
       select: false,
     },
+    emailVerified: {
+      type: Boolean,
+      default: true,
+    },
+    emailVerificationTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    emailVerificationExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   {
     timestamps: true,
@@ -29,6 +43,8 @@ const userSchema = new mongoose.Schema(
       transform(_doc, ret) {
         ret._id = String(ret._id);
         delete ret.passwordHash;
+        delete ret.emailVerificationTokenHash;
+        delete ret.emailVerificationExpiresAt;
         delete ret.__v;
         return ret;
       },
@@ -41,6 +57,7 @@ userSchema.methods.toPublicJSON = function toPublicJSON() {
     _id: String(this._id),
     username: this.username,
     email: this.email,
+    emailVerified: this.emailVerified !== false,
     createdAt: this.createdAt instanceof Date ? this.createdAt.toISOString() : this.createdAt,
   };
 };

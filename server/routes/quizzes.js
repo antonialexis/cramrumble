@@ -394,6 +394,79 @@ router.put('/:id', async (req, res, next) => {
   }
 });
 
+router.post('/:id/append-questions', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      throw new AppError(404, 'NOT_FOUND', 'Quiz not found.');
+    }
+
+    const quiz = await Quiz.findById(req.params.id);
+    if (!quiz) {
+      throw new AppError(404, 'NOT_FOUND', 'Quiz not found.');
+    }
+
+    if (String(quiz.userId) !== req.user.id) {
+      throw new AppError(403, 'FORBIDDEN', 'You do not have permission to update this quiz.');
+    }
+
+    const remaining = MAX_QUESTIONS - quiz.questions.length;
+    if (remaining <= 0) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        `This quiz already has the maximum of ${MAX_QUESTIONS} questions.`
+      );
+    }
+
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const requested = body.count === undefined ? 5 : Number(body.count);
+    if (!Number.isInteger(requested) || requested < 1 || requested > 10) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'count must be an integer between 1 and 10.');
+    }
+
+    const toAdd = Math.min(requested, remaining);
+
+    let sourceText = '';
+    if (quiz.noteId) {
+      const note = await Note.findById(quiz.noteId);
+      if (note && String(note.userId) === req.user.id && note.extractedText) {
+        sourceText = note.extractedText;
+      }
+    }
+
+    if (!sourceText) {
+      sourceText = [
+        `Quiz title: ${quiz.title}`,
+        quiz.description ? `Description: ${quiz.description}` : '',
+        ...quiz.questions.map(
+          (q, idx) =>
+            `Topic: ${q.topic}\nExisting Q${idx + 1}: ${q.prompt}\nKey concept: ${q.explanation}`
+        ),
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+    }
+
+    const generated = await geminiQuizService.generateQuizFromNotes({
+      text: sourceText,
+      questionCount: toAdd,
+      difficulty: quiz.difficulty || 'mixed',
+      excludePrompts: quiz.questions.map((q) => q.prompt),
+    });
+
+    const newQuestions = validateQuestions(generated.questions).slice(0, remaining);
+    quiz.questions.push(...newQuestions);
+    await quiz.save();
+
+    return res.status(200).json({
+      quiz,
+      addedCount: newQuestions.length,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.delete('/:id', async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
