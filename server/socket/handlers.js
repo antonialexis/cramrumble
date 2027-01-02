@@ -152,7 +152,6 @@ function registerSocketHandlers(io, roomManager, options = {}) {
       }, room.settings.timeLimitSec * 1000);
     }
 
-    // Team Battle edge case: if neither team has an active connected runner, reveal immediately.
     if (roomManager.shouldAutoReveal(room)) {
       revealAndScheduleNext(room);
     }

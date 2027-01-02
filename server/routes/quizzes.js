@@ -5,6 +5,10 @@ const Quiz = require('../models/Quiz');
 const { DIFFICULTIES } = require('../models/Quiz');
 const geminiQuizService = require('../services/geminiQuiz');
 const requireAuth = require('../middleware/auth');
+const {
+  quizGenerateRateLimiter,
+  quizGenerateConcurrencyLimiter,
+} = require('../middleware/rateLimit');
 const AppError = require('../utils/AppError');
 
 const router = express.Router();
@@ -166,7 +170,11 @@ function validateQuestions(questions) {
 
 router.use(requireAuth);
 
-router.post('/generate', async (req, res, next) => {
+router.post(
+  '/generate',
+  quizGenerateRateLimiter,
+  quizGenerateConcurrencyLimiter,
+  async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.user.id)) {
       throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.');
@@ -394,7 +402,11 @@ router.put('/:id', async (req, res, next) => {
   }
 });
 
-router.post('/:id/append-questions', async (req, res, next) => {
+router.post(
+  '/:id/append-questions',
+  quizGenerateRateLimiter,
+  quizGenerateConcurrencyLimiter,
+  async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       throw new AppError(404, 'NOT_FOUND', 'Quiz not found.');

@@ -25,10 +25,12 @@ const noteSchema = new mongoose.Schema(
     originalFileName: {
       type: String,
       default: null,
+      maxlength: [255, 'Original file name must be at most 255 characters.'],
     },
     extractedText: {
       type: String,
       required: [true, 'Extracted text is required.'],
+      maxlength: [60000, 'Extracted text must be at most 60000 characters.'],
     },
     wordCount: {
       type: Number,

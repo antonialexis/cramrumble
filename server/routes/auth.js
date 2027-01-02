@@ -7,7 +7,12 @@ const User = require('../models/User');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
 const requireAuth = require('../middleware/auth');
-const { signupLimiter, authLimiter } = require('../middleware/rateLimit');
+const {
+  loginRateLimiter,
+  registerRateLimiter,
+  authMeRateLimiter,
+  authVerificationRateLimiter,
+} = require('../middleware/rateLimit');
 const { sendVerificationEmail } = require('../services/mailer');
 
 const router = express.Router();
@@ -42,7 +47,7 @@ function signToken(user) {
   );
 }
 
-router.post('/register', signupLimiter, async (req, res, next) => {
+router.post('/register', registerRateLimiter, async (req, res, next) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const { username, email, password } = body;
@@ -112,7 +117,7 @@ router.post('/register', signupLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/login', authLimiter, async (req, res, next) => {
+router.post('/login', loginRateLimiter, async (req, res, next) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const { email, password } = body;
@@ -148,7 +153,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
   }
 });
 
-router.get('/me', requireAuth, async (req, res, next) => {
+router.get('/me', authMeRateLimiter, requireAuth, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.user.id)) {
       throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.');
@@ -167,7 +172,7 @@ router.get('/me', requireAuth, async (req, res, next) => {
   }
 });
 
-router.get('/verify-email', authLimiter, async (req, res, next) => {
+router.get('/verify-email', authVerificationRateLimiter, async (req, res, next) => {
   try {
     const rawToken = typeof req.query.token === 'string' ? req.query.token.trim() : '';
     if (!rawToken) {
@@ -198,7 +203,7 @@ router.get('/verify-email', authLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/resend-verification', authLimiter, async (req, res, next) => {
+router.post('/resend-verification', authVerificationRateLimiter, async (req, res, next) => {
   try {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     if (!email || !EMAIL_REGEX.test(email)) {

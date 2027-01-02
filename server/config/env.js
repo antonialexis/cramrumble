@@ -6,8 +6,28 @@ dotenv.config({
   quiet: true,
 });
 
+function parseTrustProxy(rawValue, nodeEnv) {
+  if (rawValue === undefined || rawValue === null || String(rawValue).trim() === '') {
+    return nodeEnv === 'production' ? 1 : false;
+  }
+
+  const normalized = String(rawValue).trim().toLowerCase();
+  if (normalized === 'false' || normalized === '0') {
+    return false;
+  }
+
+  if (/^\d+$/.test(normalized)) {
+    return Number(normalized);
+  }
+
+  throw new Error(
+    `[env] Invalid TRUST_PROXY value: "${rawValue}". Expected "false" or a non-negative integer hop count.`
+  );
+}
+
 function loadEnv(source = process.env) {
   const nodeEnv = (source.NODE_ENV || 'development').trim() || 'development';
+  const trustProxy = parseTrustProxy(source.TRUST_PROXY, nodeEnv);
 
   const rawPort = source.PORT !== undefined && source.PORT !== '' ? source.PORT : '5000';
   const port = Number(rawPort);
@@ -48,6 +68,7 @@ function loadEnv(source = process.env) {
   return Object.freeze({
     PORT: port,
     NODE_ENV: nodeEnv,
+    TRUST_PROXY: trustProxy,
     CLIENT_URL: clientUrl,
     MONGODB_URI: mongodbUri,
     JWT_SECRET: jwtSecret,
