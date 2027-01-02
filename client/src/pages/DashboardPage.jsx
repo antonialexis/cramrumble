@@ -360,7 +360,7 @@ function Dashboard({ user, token, onLogout }) {
                   onRemove={data.removeNote}
                 />
               </motion.div>
-              <motion.div variants={rise} className="grid items-start gap-6 @min-[62rem]/main:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+              <motion.div variants={rise} className="grid items-start gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
                 <ResultsPanel
                   results={data.results}
                   recent={data.recent}
@@ -372,7 +372,7 @@ function Dashboard({ user, token, onLogout }) {
                 />
                 <WeakTopicsPanel topics={data.topics} />
               </motion.div>
-              <motion.div variants={rise} className="grid items-start gap-6 @min-[62rem]/main:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+              <motion.div variants={rise} className="grid items-start gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
                 <LeaderboardPanel token={token} user={user} recent={data.recent} onHost={() => onAction("host")} />
                 <BadgesPanel recent={data.recent} total={data.stats.played} />
               </motion.div>

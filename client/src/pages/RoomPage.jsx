@@ -297,7 +297,7 @@ function Lobby({ room, connection, feed, game, user }) {
 
   return (
     <>
-      <div className="sticky top-0 z-30 pt-3 pb-2 before:pointer-events-none before:absolute before:-inset-x-6 before:top-0 before:-z-10 before:h-full before:bg-saffron">
+      <div className="sticky top-0 z-30 pt-3 pb-2 before:pointer-events-none before:absolute before:-inset-x-6 before:top-0 before:-z-10 before:h-full before:bg-background/95 before:backdrop-blur-sm">
         <TopBar room={room} isHost={isHost} connection={connection} onLeave={() => ((isHost && others > 0) || inGame ? setConfirmLeave(true) : leave())} />
       </div>
 

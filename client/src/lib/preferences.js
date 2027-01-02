@@ -38,12 +38,13 @@ const hasWindow = typeof window !== "undefined"
 const nativeMatch = hasWindow ? window.matchMedia.bind(window) : null
 const darkQuery = nativeMatch?.("(prefers-color-scheme: dark)")
 const reduceQuery = nativeMatch?.("(prefers-reduced-motion: reduce)")
+const mobileQuery = nativeMatch?.("(max-width: 767px), (pointer: coarse)")
 
 let prefs = hasWindow ? read() : { ...DEFAULT_PREFS }
 const listeners = new Set()
 
 const systemDark = () => !!darkQuery?.matches
-const systemReduce = () => !!reduceQuery?.matches
+const systemReduce = () => !!reduceQuery?.matches || !!mobileQuery?.matches
 
 export const resolveTheme = (p = prefs) => (p.theme === "system" ? (systemDark() ? "dark" : "light") : p.theme)
 export const isReducedMotion = (p = prefs) => (p.motion === "system" ? systemReduce() : p.motion === "reduce")
@@ -159,6 +160,7 @@ if (hasWindow) {
   // "System" follows the device live.
   darkQuery?.addEventListener("change", () => prefs.theme === "system" && emit({ animate: true }))
   reduceQuery?.addEventListener("change", () => prefs.motion === "system" && emit())
+  mobileQuery?.addEventListener("change", () => prefs.motion === "system" && emit())
   // Another tab changed them.
   window.addEventListener("storage", (e) => {
     if (e.key !== KEY) return

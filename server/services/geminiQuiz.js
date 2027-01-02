@@ -33,16 +33,26 @@ const QUIZ_RESPONSE_SCHEMA = {
   },
 };
 
-function buildPrompt(text, questionCount, difficulty) {
+function buildPrompt(text, questionCount, difficulty, excludePrompts = []) {
   const difficultyInstruction =
     difficulty === 'mixed'
       ? 'Use a balanced mix of easy, medium, and hard questions.'
       : `Target "${difficulty}" difficulty for all questions.`;
 
+  const exclusionLines =
+    Array.isArray(excludePrompts) && excludePrompts.length > 0
+      ? [
+          '',
+          'Do NOT repeat or closely paraphrase any of these existing questions:',
+          ...excludePrompts.map((p, i) => `${i + 1}. ${p}`),
+        ]
+      : [];
+
   return [
     'You are an expert study quiz generator for CramRumble.',
     `Generate a multiple-choice quiz with exactly ${questionCount} questions based strictly on the study notes below.`,
     difficultyInstruction,
+    ...exclusionLines,
     '',
     'Requirements:',
     '- Return a concise quiz "title" (max 120 characters).',
@@ -139,7 +149,12 @@ function normalizeGeneratedQuiz(parsed, expectedCount) {
   };
 }
 
-async function generateQuizFromNotes({ text, questionCount = 10, difficulty = 'mixed' }) {
+async function generateQuizFromNotes({
+  text,
+  questionCount = 10,
+  difficulty = 'mixed',
+  excludePrompts = [],
+}) {
   const apiKey = (process.env.GEMINI_API_KEY || env.GEMINI_API_KEY || '').trim();
   const model =
     (process.env.GEMINI_MODEL || env.GEMINI_MODEL || 'gemini-2.5-flash').trim() ||
@@ -154,7 +169,7 @@ async function generateQuizFromNotes({ text, questionCount = 10, difficulty = 'm
     const ai = new GoogleGenAI({ apiKey });
     response = await ai.models.generateContent({
       model,
-      contents: buildPrompt(text, questionCount, difficulty),
+      contents: buildPrompt(text, questionCount, difficulty, excludePrompts),
       config: {
         responseMimeType: 'application/json',
         responseSchema: QUIZ_RESPONSE_SCHEMA,

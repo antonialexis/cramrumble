@@ -93,6 +93,12 @@ const authMeRateLimiter = createRateLimiter({
   message: 'Too many authentication checks. Please try again later.',
 });
 
+const authVerificationRateLimiter = createRateLimiter({
+  windowMs: FIFTEEN_MINUTES_MS,
+  limit: 30,
+  message: 'Too many verification attempts. Please try again later.',
+});
+
 const noteUploadRateLimiter = createRateLimiter({
   windowMs: FIFTEEN_MINUTES_MS,
   limit: 30,
@@ -128,6 +134,7 @@ module.exports = {
   loginRateLimiter,
   registerRateLimiter,
   authMeRateLimiter,
+  authVerificationRateLimiter,
   noteUploadRateLimiter,
   noteUploadConcurrencyLimiter,
   quizGenerateRateLimiter,
