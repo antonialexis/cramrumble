@@ -10,6 +10,8 @@ import { openSocket, request } from "./socket"
 
 const PLAYER_KEY = "cramrumble_player_id" // SPEC §3: one UUID per tab, in sessionStorage
 const SESSION_KEY = "cramrumble.room"
+const TOKEN_KEY = "cramrumble.roomToken"
+let memoryReconnectSession = null
 
 export function getPlayerId() {
   try {
@@ -38,6 +40,43 @@ function saveRoomCode(code) {
     else sessionStorage.removeItem(SESSION_KEY)
   } catch {
     /* storage blocked: reload just asks to join again */
+  }
+}
+
+function savedReconnectToken(roomCode) {
+  const normalized = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : ""
+  if (!normalized) return null
+  if (memoryReconnectSession?.roomCode === normalized) return memoryReconnectSession.token
+  try {
+    const raw = sessionStorage.getItem(TOKEN_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (parsed && parsed.roomCode === normalized && typeof parsed.token === "string") {
+      memoryReconnectSession = parsed
+      return parsed.token
+    }
+  } catch {
+    /* storage blocked or corrupt */
+  }
+  return null
+}
+
+function saveReconnectToken(roomCode, token) {
+  const normalized = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : ""
+  if (normalized && typeof token === "string" && token) {
+    memoryReconnectSession = { roomCode: normalized, token }
+    try {
+      sessionStorage.setItem(TOKEN_KEY, JSON.stringify(memoryReconnectSession))
+    } catch {
+      /* storage blocked: in-memory fallback remains active for this tab */
+    }
+    return
+  }
+  memoryReconnectSession = null
+  try {
+    sessionStorage.removeItem(TOKEN_KEY)
+  } catch {
+    /* ignore */
   }
 }
 
@@ -249,8 +288,16 @@ function attach(s) {
   // socket.io reconnects by itself; then we re-enter the room (SPEC §5.2 reconnect-room).
   s.on("connect", () => {
     if (state.connection !== "reconnecting" || !state.room) return
-    request(s, "reconnect-room", { roomCode: state.room.roomCode, playerId: getPlayerId() })
-      .then(({ room }) => set({ room, connection: "online" }))
+    const code = state.room.roomCode
+    request(s, "reconnect-room", {
+      roomCode: code,
+      playerId: getPlayerId(),
+      reconnectToken: savedReconnectToken(code),
+    })
+      .then(({ room, reconnectToken }) => {
+        if (reconnectToken) saveReconnectToken(room.roomCode, reconnectToken)
+        set({ room, connection: "online" })
+      })
       .catch((err) => set({ connection: "online", room: null, notice: { kind: "error", error: err, at: Date.now() } }))
   })
 }
@@ -273,8 +320,9 @@ async function ensureSocket(token) {
   }
 }
 
-function enter(room) {
+function enter(room, reconnectToken) {
   saveRoomCode(room.roomCode)
+  if (reconnectToken) saveReconnectToken(room.roomCode, reconnectToken)
   set({ room, feed: [], notice: null, game: syncGame(room, noGame) })
   return room
 }
@@ -290,25 +338,36 @@ export async function createRoom({ token, quizId, mode, timeLimitSec, displayNam
     mode,
     ...(timeLimitSec != null ? { timeLimitSec } : {}),
   })
-  enter(data.room)
+  enter(data.room, data.reconnectToken)
   return data.roomCode
 }
 
 export async function joinRoom({ token, roomCode, displayName }) {
   const s = await ensureSocket(token)
-  const { room } = await request(s, "join-room", { roomCode, playerId: getPlayerId(), displayName })
-  return enter(room)
+  const reconnectToken = savedReconnectToken(roomCode)
+  const data = await request(s, "join-room", {
+    roomCode,
+    playerId: getPlayerId(),
+    displayName,
+    ...(reconnectToken ? { reconnectToken } : {}),
+  })
+  return enter(data.room, data.reconnectToken)
 }
 
 export async function reconnectRoom({ token, roomCode }) {
   const s = await ensureSocket(token)
-  const { room } = await request(s, "reconnect-room", { roomCode, playerId: getPlayerId() })
-  return enter(room)
+  const data = await request(s, "reconnect-room", {
+    roomCode,
+    playerId: getPlayerId(),
+    reconnectToken: savedReconnectToken(roomCode),
+  })
+  return enter(data.room, data.reconnectToken)
 }
 
 export async function leaveRoom() {
   const code = state.room?.roomCode
   saveRoomCode(null)
+  saveReconnectToken(null, null)
   if (socket && code) await request(socket, "leave-room", { roomCode: code }, { timeout: 3000 }).catch(() => {})
   socket?.disconnect()
   socket = null

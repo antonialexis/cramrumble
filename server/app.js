@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const env = require('./config/env');
 const authRouter = require('./routes/auth');
 const notesRouter = require('./routes/notes');
@@ -10,8 +11,23 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 function createApp(options = {}) {
   const app = express();
 
+  app.disable('x-powered-by');
   app.set('trust proxy', options.trustProxy !== undefined ? options.trustProxy : env.TRUST_PROXY);
 
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'none'"],
+          frameAncestors: ["'none'"],
+        },
+      },
+      xFrameOptions: { action: 'deny' },
+      referrerPolicy: { policy: 'no-referrer' },
+    })
+  );
   app.use(
     cors({
       origin: env.CLIENT_URL,

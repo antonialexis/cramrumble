@@ -94,9 +94,38 @@ function chooseSmallerTeam(teams) {
   return teams.blue.memberOrder.length < teams.red.memberOrder.length ? 'blue' : 'red';
 }
 
+function generateReconnectToken() {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+function tokensMatch(expected, provided) {
+  if (typeof expected !== 'string' || typeof provided !== 'string') {
+    return false;
+  }
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  const providedBuf = Buffer.from(provided, 'utf8');
+  if (expectedBuf.length === 0 || expectedBuf.length !== providedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+}
+
+function assertReconnectAuthorized(player, reconnectToken, userId) {
+  if (!tokensMatch(player.reconnectToken, reconnectToken)) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Invalid reconnect token.');
+  }
+  if (player.userId != null) {
+    const callerUserId = userId != null ? String(userId) : null;
+    if (!callerUserId || callerUserId !== player.userId) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authenticated user does not match this player session.');
+    }
+  }
+}
+
 function createPlayerState({ playerId, socketId, userId, displayName, isHost, teamId }) {
   return {
     playerId,
+    reconnectToken: generateReconnectToken(),
     socketId,
     userId: userId ?? null,
     displayName,
@@ -301,11 +330,13 @@ class RoomManager {
     return room;
   }
 
-  joinRoom({ roomCode, playerId, socketId, userId, displayName }) {
+  joinRoom({ roomCode, playerId, socketId, userId, displayName, reconnectToken }) {
     const room = this.requireRoom(roomCode);
 
     const existing = room.players[playerId];
     if (existing) {
+      assertReconnectAuthorized(existing, reconnectToken, userId);
+      const previousSocketId = existing.socketId;
       this.cancelDisconnectTimer(room, playerId);
       existing.socketId = socketId;
       existing.connected = true;
@@ -313,7 +344,7 @@ class RoomManager {
       if (userId != null && existing.userId == null) {
         existing.userId = String(userId);
       }
-      return { room, player: existing, reconnected: true };
+      return { room, player: existing, reconnected: true, previousSocketId };
     }
 
     if (room.phase !== 'lobby') {
@@ -340,22 +371,25 @@ class RoomManager {
     });
 
     room.players[playerId] = player;
-    return { room, player, reconnected: false };
+    return { room, player, reconnected: false, previousSocketId: null };
   }
 
-  reconnectPlayer({ roomCode, playerId, socketId }) {
+  reconnectPlayer({ roomCode, playerId, socketId, userId, reconnectToken }) {
     const room = this.requireRoom(roomCode);
     const player = room.players[playerId];
     if (!player) {
       throw new AppError(404, 'PLAYER_NOT_FOUND', 'Player session not found in this room.');
     }
 
+    assertReconnectAuthorized(player, reconnectToken, userId);
+    const previousSocketId = player.socketId;
+
     this.cancelDisconnectTimer(room, playerId);
     player.socketId = socketId;
     player.connected = true;
     player.disconnectedAt = null;
 
-    return { room, player };
+    return { room, player, previousSocketId };
   }
 
   cancelDisconnectTimer(room, playerId) {
