@@ -229,6 +229,20 @@ function registerSocketHandlers(io, roomManager, options = {}) {
     return { body, room, playerId };
   }
 
+  function detachStaleSocket(roomCode, previousSocketId, currentSocketId) {
+    if (!previousSocketId || previousSocketId === currentSocketId) {
+      return;
+    }
+    const staleSocket = io.sockets.sockets.get(previousSocketId);
+    if (staleSocket) {
+      staleSocket.leave(roomCode);
+      if (staleSocket.data.roomCode === roomCode) {
+        staleSocket.data.roomCode = null;
+        staleSocket.data.playerId = null;
+      }
+    }
+  }
+
   function bindSocketToRoom(socket, roomCode, playerId) {
     const previousCode = socket.data.roomCode;
     if (previousCode && previousCode !== roomCode) {
@@ -279,6 +293,7 @@ function registerSocketHandlers(io, roomManager, options = {}) {
 
         respondOk(ack, {
           roomCode: room.roomCode,
+          reconnectToken: room.players[playerId].reconnectToken,
           room: roomManager.buildClientSnapshot(room, playerId),
         });
       } catch (err) {
@@ -295,14 +310,16 @@ function registerSocketHandlers(io, roomManager, options = {}) {
           socket.data.user ? socket.data.user.username : null
         );
 
-        const { room, player, reconnected } = roomManager.joinRoom({
+        const { room, player, reconnected, previousSocketId } = roomManager.joinRoom({
           roomCode: body.roomCode,
           playerId,
           socketId: socket.id,
           userId: socket.data.user ? socket.data.user.id : null,
           displayName,
+          reconnectToken: body.reconnectToken,
         });
 
+        detachStaleSocket(room.roomCode, previousSocketId, socket.id);
         bindSocketToRoom(socket, room.roomCode, playerId);
 
         if (reconnected) {
@@ -317,6 +334,7 @@ function registerSocketHandlers(io, roomManager, options = {}) {
         }
 
         respondOk(ack, {
+          reconnectToken: player.reconnectToken,
           room: roomManager.buildClientSnapshot(room, playerId),
         });
       } catch (err) {
@@ -329,16 +347,20 @@ function registerSocketHandlers(io, roomManager, options = {}) {
         const body = isPlainObject(payload) ? payload : {};
         const playerId = validatePlayerId(body.playerId);
 
-        const { room } = roomManager.reconnectPlayer({
+        const { room, player, previousSocketId } = roomManager.reconnectPlayer({
           roomCode: body.roomCode,
           playerId,
           socketId: socket.id,
+          userId: socket.data.user ? socket.data.user.id : null,
+          reconnectToken: body.reconnectToken,
         });
 
+        detachStaleSocket(room.roomCode, previousSocketId, socket.id);
         bindSocketToRoom(socket, room.roomCode, playerId);
         socket.to(room.roomCode).emit('player-reconnected', { playerId });
 
         respondOk(ack, {
+          reconnectToken: player.reconnectToken,
           room: roomManager.buildClientSnapshot(room, playerId),
         });
       } catch (err) {

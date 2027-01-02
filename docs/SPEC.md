@@ -173,6 +173,7 @@ export interface PlayerTopicStat {
 
 export interface PlayerState {
   playerId: string;            // Client-generated UUID persisted in sessionStorage
+  reconnectToken: string;      // Server-generated 32-byte hex secret; never broadcast in room-state
   socketId: string | null;     // Current active Socket.io ID (null while disconnected)
   userId: string | null;       // Registered User._id or null for guests
   displayName: string;
@@ -240,7 +241,7 @@ export interface RoomState {
 
 ### Sanitized Client View (`ClientRoomSnapshot`)
 
-Whenever the server emits `room-state` (on join, reconnect, settings change, team switch, etc.), it strips `timers`, `questions[].correctIndex`, `questions[].explanation`, and other players' `roundAnswers[].selectedIndex` while `phase === 'question'`.
+Whenever the server emits `room-state` (on join, reconnect, settings change, team switch, etc.), it strips `timers`, `players[].reconnectToken`, `questions[].correctIndex`, `questions[].explanation`, and other players' `roundAnswers[].selectedIndex` while `phase === 'question'`.
 
 ```ts
 export interface ClientRoomSnapshot {
@@ -288,9 +289,9 @@ export interface ClientRoomSnapshot {
 
 ### Disconnect & Host Transfer Lifecycle
 
-1. Client generates a UUID v4 `playerId` once and stores it in `sessionStorage` (`cramrumble_player_id`).
+1. Client generates a UUID v4 `playerId` once and stores it in `sessionStorage` (`cramrumble_player_id`), and stores the server-issued `reconnectToken` returned by `create-room` or `join-room` in `sessionStorage` for that room.
 2. On socket disconnect, server marks `player.connected = false`, `player.socketId = null`, `player.disconnectedAt = Date.now()`, broadcasts `player-left` (`temporary: true`), and starts a **60-second** grace timer.
-3. If the player emits `reconnect-room` with `{ roomCode, playerId }` before 60s elapse, server cancels the timer, restores `socketId` & `connected = true`, broadcasts `player-reconnected`, and returns full personalized `ClientRoomSnapshot`.
+3. If the player emits `reconnect-room` with `{ roomCode, playerId, reconnectToken }` before 60s elapse, server verifies `reconnectToken` (constant-time) and, for authenticated players (`player.userId != null`), verifies `socket.data.user.id === player.userId` (rejecting mismatches with `UNAUTHORIZED`). On success, server cancels the timer, restores `socketId` & `connected = true`, broadcasts `player-reconnected`, and returns `{ reconnectToken, room: ClientRoomSnapshot }`.
 4. If the 60s timer expires:
    - In `lobby`: player is removed from `players` (and `teams[teamId].memberOrder`).
    - In `question` / `reveal`: player stays in `players` with `connected: false` (to preserve scores/history) and is skipped in Cram auto-reveal checks and Team Battle rotations.
@@ -577,9 +578,9 @@ All endpoints Protected (`Bearer <jwt>`).
 
 | Direction | Event | Payload | Ack / Broadcast |
 | :--- | :--- | :--- | :--- |
-| C -> S | `create-room` | `{ quizId: string, playerId: string, displayName?: string, mode: GameMode, timeLimitSec?: number }` | **Auth required.** Ack: `{ ok: true, data: { roomCode, room: ClientRoomSnapshot } }` |
-| C -> S | `join-room` | `{ roomCode: string, playerId: string, displayName: string }` | Guest or Auth. Ack: `{ ok: true, data: { room: ClientRoomSnapshot } }`. Broadcasts `player-joined` to others. |
-| C -> S | `reconnect-room` | `{ roomCode: string, playerId: string }` | Restores session within 60s grace period. Ack: `{ ok: true, data: { room: ClientRoomSnapshot } }`. Broadcasts `player-reconnected`. |
+| C -> S | `create-room` | `{ quizId: string, playerId: string, displayName?: string, mode: GameMode, timeLimitSec?: number }` | **Auth required.** Ack: `{ ok: true, data: { roomCode, reconnectToken, room: ClientRoomSnapshot } }` |
+| C -> S | `join-room` | `{ roomCode: string, playerId: string, displayName: string, reconnectToken?: string }` | Guest or Auth. Rejoining an existing `playerId` requires matching `reconnectToken` and `userId` binding (`UNAUTHORIZED` otherwise). Ack: `{ ok: true, data: { reconnectToken, room: ClientRoomSnapshot } }`. Broadcasts `player-joined` to others. |
+| C -> S | `reconnect-room` | `{ roomCode: string, playerId: string, reconnectToken: string }` | Restores session within 60s grace period after verifying `reconnectToken` and `userId` binding (`UNAUTHORIZED` on mismatch). Ack: `{ ok: true, data: { reconnectToken, room: ClientRoomSnapshot } }`. Broadcasts `player-reconnected`. |
 | C -> S | `leave-room` | `{ roomCode: string }` | Immediately removes player in lobby (or marks disconnected in game). Broadcasts `player-left` (`{ playerId, temporary: false }`). |
 | C -> S | `update-room-settings` | `{ roomCode: string, mode?: GameMode, timeLimitSec?: number \| null, maxPlayers?: number }` | **Host only, `lobby` phase.** Re-initializes/clears `teams` when switching to/from `team_battle`. Broadcasts `room-state`. |
 | C -> S | `switch-team` | `{ roomCode: string, teamId: 'red' \| 'blue' }` | **`lobby` phase, `team_battle` only.** Moves caller to target team. Broadcasts `room-state`. |

@@ -66,6 +66,7 @@ const emptyEffects = () => ({ eliminatedByPlayer: {}, doublePointsPlayers: [], s
 function freshPlayer({ playerId, userId, displayName, isHost }) {
   return {
     playerId,
+    reconnectToken: crypto.randomUUID(),
     userId: userId ?? null,
     displayName,
     isHost,
@@ -713,10 +714,10 @@ const handlers = {
     writeRooms(rooms)
     s.join(roomCode, playerId)
     scheduleSamplePlayers(roomCode)
-    return { roomCode, room: snapshot(room, playerId) }
+    return { roomCode, reconnectToken: host.reconnectToken, room: snapshot(room, playerId) }
   },
 
-  async "join-room"(s, { roomCode, playerId, displayName }) {
+  async "join-room"(s, { roomCode, playerId, displayName, reconnectToken }) {
     const code = String(roomCode ?? "").toUpperCase()
     if (code === DEMO_ROOM_CODE) await ensureDemoRoom()
     let rejoined = false
@@ -725,17 +726,23 @@ const handlers = {
       if (room.deleted) return { gone: true }
       const existing = room.players[playerId]
       if (existing) {
+        if (!reconnectToken || existing.reconnectToken !== reconnectToken) {
+          fail("UNAUTHORIZED", "Invalid reconnect token.")
+        }
+        if (existing.userId != null && s.user?.id !== existing.userId) {
+          fail("UNAUTHORIZED", "Authenticated user does not match this player session.")
+        }
         existing.connected = true
         existing.disconnectedAt = null
         rejoined = true
-        return { room: snapshot(room, playerId), events }
+        return { room: snapshot(room, playerId), reconnectToken: existing.reconnectToken, events }
       }
       if (room.phase !== "lobby") fail("GAME_ALREADY_STARTED", "This game has already started.")
       if (Object.keys(room.players).length >= room.settings.maxPlayers) fail("ROOM_FULL", "This room is full.")
       const p = freshPlayer({ playerId, userId: s.user?.id, displayName: String(displayName ?? "").trim().slice(0, 24) || "Guest", isHost: false })
       room.players[playerId] = p
       addToTeam(room, p)
-      return { room: snapshot(room, playerId), player: publicPlayer(room, playerId), events }
+      return { room: snapshot(room, playerId), reconnectToken: p.reconnectToken, player: publicPlayer(room, playerId), events }
     })
     if (!result || result.gone) fail("ROOM_NOT_FOUND", "No room with that code.")
     s.join(code, playerId)
@@ -744,25 +751,31 @@ const handlers = {
     else broadcast(code, "player-joined", { player: result.player }, { except: playerId })
     broadcast(code, "room-state", undefined, { except: playerId })
     if (code === DEMO_ROOM_CODE && !rejoined) scheduleDemoStart()
-    return { room: result.room }
+    return { reconnectToken: result.reconnectToken, room: result.room }
   },
 
-  "reconnect-room"(s, { roomCode, playerId }) {
+  "reconnect-room"(s, { roomCode, playerId, reconnectToken }) {
     const code = String(roomCode ?? "").toUpperCase()
     const result = mutate(code, (room) => {
       const p = room.players[playerId]
       if (!p) return { missing: true }
       const expired = !p.connected && Date.now() - p.disconnectedAt >= GRACE_MS
       if (expired) return { missing: true }
+      if (!reconnectToken || p.reconnectToken !== reconnectToken) {
+        fail("UNAUTHORIZED", "Invalid reconnect token.")
+      }
+      if (p.userId != null && s.user?.id !== p.userId) {
+        fail("UNAUTHORIZED", "Authenticated user does not match this player session.")
+      }
       p.connected = true
       p.disconnectedAt = null
-      return { room: snapshot(room, playerId) }
+      return { room: snapshot(room, playerId), reconnectToken: p.reconnectToken }
     })
     if (!result) fail("ROOM_NOT_FOUND", "That room has closed.")
     if (result.missing) fail("PLAYER_NOT_FOUND", "You're no longer in that room.")
     s.join(code, playerId)
     broadcast(code, "player-reconnected", { playerId }, { except: playerId })
-    return { room: result.room }
+    return { reconnectToken: result.reconnectToken, room: result.room }
   },
 
   "leave-room"(s, { roomCode }) {
