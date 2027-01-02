@@ -139,12 +139,6 @@ function normalizeGeneratedQuiz(parsed, expectedCount) {
   };
 }
 
-/**
- * Generates quiz title and questions from study notes using Gemini Structured Outputs.
- *
- * @param {{ text: string, questionCount?: number, difficulty?: 'easy'|'medium'|'hard'|'mixed' }} params
- * @returns {Promise<{ title: string, questions: Array<{ prompt: string, options: string[], correctIndex: number, topic: string, explanation: string }> }>}
- */
 async function generateQuizFromNotes({ text, questionCount = 10, difficulty = 'mixed' }) {
   const apiKey = (process.env.GEMINI_API_KEY || env.GEMINI_API_KEY || '').trim();
   const model =

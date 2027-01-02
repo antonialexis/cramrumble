@@ -6,6 +6,11 @@ const User = require('../models/User');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
 const requireAuth = require('../middleware/auth');
+const {
+  loginRateLimiter,
+  registerRateLimiter,
+  authMeRateLimiter,
+} = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -25,7 +30,7 @@ function signToken(user) {
   );
 }
 
-router.post('/register', async (req, res, next) => {
+router.post('/register', registerRateLimiter, async (req, res, next) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const { username, email, password } = body;
@@ -77,7 +82,7 @@ router.post('/register', async (req, res, next) => {
   }
 });
 
-router.post('/login', async (req, res, next) => {
+router.post('/login', loginRateLimiter, async (req, res, next) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const { email, password } = body;
@@ -109,7 +114,7 @@ router.post('/login', async (req, res, next) => {
   }
 });
 
-router.get('/me', requireAuth, async (req, res, next) => {
+router.get('/me', authMeRateLimiter, requireAuth, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.user.id)) {
       throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.');

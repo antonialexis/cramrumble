@@ -5,16 +5,36 @@ const multer = require('multer');
 const Note = require('../models/Note');
 const extractTextService = require('../services/extractText');
 const requireAuth = require('../middleware/auth');
+const {
+  noteUploadRateLimiter,
+  noteUploadConcurrencyLimiter,
+} = require('../middleware/rateLimit');
 const AppError = require('../utils/AppError');
 
 const router = express.Router();
 
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
     fileSize: MAX_FILE_SIZE_BYTES,
+    files: 1,
+    fields: 10,
+    parts: 11,
+  },
+  fileFilter(_req, file, cb) {
+    const mimetype = extractTextService.normalizeMimeType(file?.mimetype);
+    if (!extractTextService.isSupportedMimeType(mimetype)) {
+      return cb(
+        new AppError(
+          400,
+          'UNSUPPORTED_FILE_TYPE',
+          `Unsupported file type: ${mimetype || 'unknown'}.`
+        )
+      );
+    }
+    return cb(null, true);
   },
 });
 
@@ -37,24 +57,33 @@ function maybeHandleFileUpload(req, res, next) {
       return next(new AppError(400, 'VALIDATION_ERROR', err.message || 'File upload failed.'));
     }
 
-    return next(err);
+    if (err instanceof AppError) {
+      return next(err);
+    }
+
+    return next(new AppError(400, 'VALIDATION_ERROR', 'Invalid multipart file upload.'));
   });
 }
 
 function deriveTitleFromFilename(filename) {
-  if (typeof filename !== 'string' || !filename.trim()) {
+  const safeBase = extractTextService.sanitizeOriginalFileName(filename);
+  if (!safeBase) {
     return 'Untitled Note';
   }
-  const base = path.basename(filename.trim());
-  const ext = path.extname(base);
-  const withoutExt = ext ? base.slice(0, -ext.length).trim() : base.trim();
-  const title = withoutExt || base || 'Untitled Note';
+  const ext = path.extname(safeBase);
+  const withoutExt = ext ? safeBase.slice(0, -ext.length).trim() : safeBase;
+  const title = withoutExt || safeBase || 'Untitled Note';
   return title.slice(0, 120);
 }
 
 router.use(requireAuth);
 
-router.post('/', maybeHandleFileUpload, async (req, res, next) => {
+router.post(
+  '/',
+  noteUploadRateLimiter,
+  noteUploadConcurrencyLimiter,
+  maybeHandleFileUpload,
+  async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.user.id)) {
       throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.');
@@ -82,7 +111,7 @@ router.post('/', maybeHandleFileUpload, async (req, res, next) => {
 
     if (!resolvedTitle) {
       if (hasFile) {
-        resolvedTitle = deriveTitleFromFilename(req.file.originalname);
+        resolvedTitle = deriveTitleFromFilename(originalFileName || req.file.originalname);
       } else {
         throw new AppError(400, 'VALIDATION_ERROR', 'Title is required.');
       }

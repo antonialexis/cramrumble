@@ -430,7 +430,6 @@ class RoomManager {
       return null;
     }
 
-    // If the runner already submitted before disconnecting, the team's turn is complete.
     if (room.roundAnswers[disconnectedPlayerId]) {
       return null;
     }

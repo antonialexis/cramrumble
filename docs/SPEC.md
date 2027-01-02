@@ -29,7 +29,7 @@
     ```
   - For async/unacknowledged failures, server emits `room-error` with `{ code: string, message: string }`.
 - **Standard Error Codes**:
-  - Auth/HTTP: `VALIDATION_ERROR` (400), `WORD_LIMIT_EXCEEDED` (400), `EMPTY_NOTE` (400), `UNSUPPORTED_FILE_TYPE` (400), `FILE_TOO_LARGE` (413), `UNAUTHORIZED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `EMAIL_TAKEN` (409), `USERNAME_TAKEN` (409), `OCR_NOT_IMPLEMENTED` (501), `AI_GENERATION_FAILED` (502), `INTERNAL_ERROR` (500).
+  - Auth/HTTP: `VALIDATION_ERROR` (400), `WORD_LIMIT_EXCEEDED` (400), `EMPTY_NOTE` (400), `UNSUPPORTED_FILE_TYPE` (400), `FILE_TOO_LARGE` (413), `UNAUTHORIZED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `EMAIL_TAKEN` (409), `USERNAME_TAKEN` (409), `RATE_LIMITED` (429), `OCR_NOT_IMPLEMENTED` (501), `AI_GENERATION_FAILED` (502), `INTERNAL_ERROR` (500).
   - Socket: `AUTH_REQUIRED`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `GAME_ALREADY_STARTED`, `NOT_HOST`, `INVALID_PHASE`, `ALREADY_ANSWERED`, `NOT_YOUR_TURN`, `INVALID_TEAM`, `INSUFFICIENT_PLAYERS`, `POWERUP_NOT_OWNED`, `INVALID_TARGET`, `NO_POINTS_TO_STEAL`, `PLAYER_NOT_FOUND`.
 
 ---
@@ -57,8 +57,8 @@
 | `userId` | `ObjectId` | `ref: 'User'`, `required`, `index: true` |
 | `title` | `String` | `required`, `trim`, `maxlength: 120` |
 | `sourceType` | `String` | `enum: ['pdf', 'docx', 'txt', 'text', 'image']`, `required` |
-| `originalFileName` | `String` | `default: null` |
-| `extractedText` | `String` | `required` |
+| `originalFileName` | `String` | `default: null`, `maxlength: 255` (sanitized basename) |
+| `extractedText` | `String` | `required`, `maxlength: 60000` |
 | `wordCount` | `Number` | `required`, `min: 1`, `max: 5000` |
 | `createdAt` | `Date` | `timestamps: true` |
 | `updatedAt` | `Date` | `timestamps: true` |
@@ -317,7 +317,7 @@ export interface ClientRoomSnapshot {
       "user": { "_id": "string", "username": "string", "email": "string", "createdAt": "ISO" }
     }
     ```
-  - Errors: `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN`, `409 USERNAME_TAKEN`.
+  - Errors: `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN`, `409 USERNAME_TAKEN`, `429 RATE_LIMITED`.
 
 - **`POST /api/auth/login`** (Public)
   - Request JSON: `{ "email": "string", "password": "string" }`
@@ -328,14 +328,14 @@ export interface ClientRoomSnapshot {
       "user": { "_id": "string", "username": "string", "email": "string", "createdAt": "ISO" }
     }
     ```
-  - Errors: `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`.
+  - Errors: `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`, `429 RATE_LIMITED`.
 
 - **`GET /api/auth/me`** (Protected: `Bearer <jwt>`)
   - Response `200`:
     ```json
     { "user": { "_id": "string", "username": "string", "email": "string", "createdAt": "ISO" } }
     ```
-  - Errors: `401 UNAUTHORIZED`.
+  - Errors: `401 UNAUTHORIZED`, `429 RATE_LIMITED`.
 
 ### 4.3 Notes Upload & OCR-Ready `extractText` Service
 
@@ -359,7 +359,7 @@ extractText(input: {
   - `image/png`, `image/jpeg`, `image/webp` -> routed to `extractImageOcr(buffer, mimetype)` stub (throws `501 OCR_NOT_IMPLEMENTED` until OCR provider is enabled; keeps route & service contract OCR-ready).
   - Raw JSON `text` field -> trimmed string (`sourceType: 'text'`).
 - Word count calculation: `extractedText.trim().split(/\s+/).filter(Boolean).length`.
-- Limits: `wordCount === 0` -> `400 EMPTY_NOTE`; `wordCount > 5000` -> `400 WORD_LIMIT_EXCEEDED`.
+- Limits: `wordCount === 0` -> `400 EMPTY_NOTE`; `wordCount > 5000` or `extractedText.length > 60000` -> `400 WORD_LIMIT_EXCEEDED`; PDF max `100` pages; file magic bytes must match declared MIME type.
 
 **Endpoints (All Protected: `Bearer <jwt>`):**
 
@@ -382,7 +382,7 @@ extractText(input: {
       }
     }
     ```
-  - Errors: `400 EMPTY_NOTE`, `400 WORD_LIMIT_EXCEEDED`, `400 UNSUPPORTED_FILE_TYPE`, `413 FILE_TOO_LARGE`, `501 OCR_NOT_IMPLEMENTED`.
+  - Errors: `400 EMPTY_NOTE`, `400 WORD_LIMIT_EXCEEDED`, `400 UNSUPPORTED_FILE_TYPE`, `413 FILE_TOO_LARGE`, `429 RATE_LIMITED`, `501 OCR_NOT_IMPLEMENTED`.
 
 - **`GET /api/notes`**
   - Response `200`:
@@ -451,7 +451,7 @@ All endpoints Protected (`Bearer <jwt>`). Users may only read/edit/delete quizze
     }
     ```
   - Response `201`: `{ "quiz": { ...full Quiz document } }`
-  - Errors: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND` (note not found), `502 AI_GENERATION_FAILED`.
+  - Errors: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND` (note not found), `429 RATE_LIMITED`, `502 AI_GENERATION_FAILED`.
 
 - **`POST /api/quizzes`** (Manual create)
   - Request JSON:

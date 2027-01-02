@@ -20,13 +20,6 @@ function toObjectIdOrNull(value) {
   return mongoose.isValidObjectId(value) ? new mongoose.Types.ObjectId(value) : null;
 }
 
-/**
- * Pure computation of final leaderboard, winners, team scores, and GameResult payload
- * from a live in-memory RoomState.
- *
- * @param {object} room
- * @param {Date|number} [endedAtInput]
- */
 function computeFinalResults(room, endedAtInput = Date.now()) {
   const endedAt = endedAtInput instanceof Date ? endedAtInput : new Date(endedAtInput);
   const startedAt = room.startedAt instanceof Date
@@ -39,7 +32,6 @@ function computeFinalResults(room, endedAtInput = Date.now()) {
     return a.joinedAt - b.joinedAt;
   });
 
-  // Standard competition ranking (ties on score share rank: 1, 1, 3)
   const leaderboard = sortedPlayers.map((player) => {
     const rank = sortedPlayers.findIndex((other) => other.score === player.score) + 1;
     const topicStats = Object.values(player.topicStats || {})
@@ -120,13 +112,6 @@ function computeFinalResults(room, endedAtInput = Date.now()) {
   };
 }
 
-/**
- * Persists a single completed GameResult document to MongoDB (`game_results`)
- * and returns the `game-finished` payload defined in SPEC Section 5.3.
- *
- * @param {object} room
- * @param {Date|number} [endedAt]
- */
 async function persistGameResult(room, endedAt = Date.now()) {
   const { documentData, summary } = computeFinalResults(room, endedAt);
   const saved = await GameResult.create(documentData);

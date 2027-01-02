@@ -106,7 +106,6 @@ router.get('/weak-topics', async (req, res) => {
     a.accuracy - b.accuracy || b.total - a.total || a.topic.localeCompare(b.topic)
   );
 
-  // Classify topics using the raw ratio so rounding cannot move a topic across the threshold.
   const weakTopics = allTopics.filter(({ correct, total }) =>
     correct / total < WEAK_TOPIC_THRESHOLD / 100
   );

@@ -7,8 +7,10 @@ const quizzesRouter = require('./routes/quizzes');
 const resultsRouter = require('./routes/results');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
-function createApp() {
+function createApp(options = {}) {
   const app = express();
+
+  app.set('trust proxy', options.trustProxy !== undefined ? options.trustProxy : env.TRUST_PROXY);
 
   app.use(
     cors({
